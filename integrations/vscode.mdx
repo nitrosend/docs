@@ -1,17 +1,44 @@
 ---
-title: VS Code (Copilot)
-description: Connect Nitrosend to VS Code via MCP for AI-powered email marketing with GitHub Copilot
+title: GitHub Copilot (VS Code, Copilot CLI)
+description: Install the Nitrosend plugin for GitHub Copilot in VS Code and Copilot CLI, add the MCP server from the VS Code MCP gallery, or configure .vscode/mcp.json
 ---
 
-# VS Code + Nitrosend MCP
+# GitHub Copilot + Nitrosend
 
-[VS Code](https://code.visualstudio.com) with GitHub Copilot supports MCP servers natively. Connect Nitrosend and Copilot becomes your email marketing assistant — compose campaigns, manage contacts, and check analytics from your editor.
+Nitrosend is in the [awesome-copilot](https://github.com/github/awesome-copilot) plugin marketplace, the default marketplace for GitHub Copilot in VS Code and Copilot CLI, and in the [GitHub MCP Registry](https://github.com/mcp/com.nitrosend/nitrosend). Connect it and Copilot becomes your email marketing assistant: compose campaigns, manage contacts and check analytics from your editor or terminal. Sign-in uses OAuth, so there is no API key to paste.
 
-## Setup
+<Info>
+  Looking for Microsoft Copilot (copilot.microsoft.com, Microsoft 365 Copilot or Copilot Studio)? That is a different product. See the [Microsoft Copilot guide](/integrations/microsoft-copilot).
+</Info>
 
-### Step 1: Add the MCP server
+## Option 1: Install the Nitrosend plugin (recommended)
 
-Add to `.vscode/mcp.json` in your workspace:
+<Tabs>
+  <Tab title="Copilot CLI">
+    ```bash
+    copilot plugin install nitrosend@awesome-copilot
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    Open the agent plugins view in VS Code, search for **nitrosend** in the awesome-copilot marketplace and click **Install**.
+  </Tab>
+</Tabs>
+
+The plugin adds the Nitrosend MCP server at `https://api.nitrosend.com/mcp`. The first time Copilot uses it, you are asked to authenticate: sign in to Nitrosend in your browser, or create a free account.
+
+## Option 2: Add the MCP server from the VS Code gallery
+
+1. In VS Code, open the Extensions view and search for `@mcp nitrosend`.
+2. Click **Install** on the Nitrosend card.
+3. When VS Code asks to authenticate with Nitrosend, sign in in your browser.
+
+If VS Code asks for `NITROSEND_API_KEY` instead of opening sign-in, it picked the local package: remove that server and use Option 1 or Option 3, which sign in with OAuth.
+
+Run **MCP: List Servers** from the command palette to check that `nitrosend` is running.
+
+## Option 3: Configure mcp.json yourself
+
+Add this to `.vscode/mcp.json` in your workspace:
 
 ```json
 {
@@ -24,31 +51,27 @@ Add to `.vscode/mcp.json` in your workspace:
 }
 ```
 
-Or use the command palette: **MCP: Add Server** → select HTTP type → enter `https://api.nitrosend.com/mcp`.
+Or use the command palette: **MCP: Add Server**, choose **HTTP**, and enter `https://api.nitrosend.com/mcp`. For every workspace, use **MCP: Open User Configuration** instead.
 
-For global access across all workspaces, use the **MCP: Open User Configuration** command instead.
+Start the server, and VS Code asks you to authenticate with Nitrosend. Log in or create a free account in your browser. Before connecting, you can [choose access to one account or brand](/integrations/overview#choose-connection-access).
 
-### Step 2: Sign in
+## Verify
 
-VS Code handles OAuth automatically. On first tool call, your browser opens for Nitrosend sign-in. Log in or create a free account — no API key needed.
-
-### Step 3: Verify
-
-In Copilot chat, ask:
+In Copilot Chat (agent mode) or Copilot CLI, ask:
 
 ```
 What's my Nitrosend account status?
 ```
 
-Copilot calls `nitro_get_status` and shows your account health.
+Copilot calls `nitro_get_status` and shows your account, current brand and sending readiness.
 
 ## Managing tools
 
-Click the **Configure Tools** button in the Copilot chat input to see every available Nitrosend tool. You can toggle specific tools on or off.
+In VS Code, click the **Configure Tools** button in the chat input to see every Nitrosend tool and turn specific tools on or off.
 
 ## Example workflows
 
-### Brand setup + first email
+### Brand setup and first email
 
 ```
 Set up my Brand Kit from https://mysite.com and draft a welcome email for new subscribers.
@@ -66,20 +89,21 @@ Create a campaign called "Weekly Update" for my newsletter list with a text sect
 Show me insights for my most recent campaign.
 ```
 
+Composing never sends. Campaigns and flows go live only after a separate approval step.
+
 ## Troubleshooting
 
 <AccordionGroup>
-  <Accordion title="OAuth window doesn't open">
-    Make sure you're running VS Code 1.99 or later — MCP support was added in this version. Check that GitHub Copilot extension is installed and active.
+  <Accordion title="VS Code asks for an API key instead of opening sign-in">
+    You installed the local package rather than the remote server. Remove it and add the `type: "http"` entry from Option 3, which signs in with OAuth.
+  </Accordion>
+  <Accordion title="The sign-in window doesn't open">
+    Update VS Code and the GitHub Copilot Chat extension to the latest versions and check that Copilot is signed in. Then run **MCP: List Servers**, select `nitrosend` and start it again.
   </Accordion>
   <Accordion title="Server not detected">
-    Verify the `mcp.json` file is valid JSON. Use the command palette **MCP: List Servers** to check if Nitrosend appears.
+    Check that `mcp.json` is valid JSON and uses `"type": "http"`. Run **MCP: List Servers** to see whether Nitrosend appears.
   </Accordion>
   <Accordion title="Tool calls time out">
-    Brand Kit scraping can take 20-30 seconds. If other calls time out, check connectivity to `api.nitrosend.com`.
+    Brand Kit scraping can take 20 to 30 seconds. If other calls time out, check connectivity to `api.nitrosend.com`.
   </Accordion>
 </AccordionGroup>
-
-<Info>
-  VS Code supports OAuth 2.1 natively for MCP servers — no API keys or middleware needed.
-</Info>

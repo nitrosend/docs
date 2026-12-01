@@ -1,0 +1,111 @@
+---
+title: Microsoft Copilot
+description: Connect Nitrosend to a Microsoft Copilot Studio agent over MCP, deploy it to Microsoft 365 Copilot, and see what consumer Copilot supports
+---
+
+# Microsoft Copilot + Nitrosend
+
+Microsoft has several Copilots, and they connect to outside tools in different ways. Nitrosend works with **Copilot Studio** today through its Model Context Protocol (MCP) tool, and reaches **Microsoft 365 Copilot** through an agent your admin deploys.
+
+| You use | Can it use Nitrosend? | How |
+|---|---|---|
+| **Copilot Studio** (work or school account) | Yes | Add Nitrosend as an MCP tool: [steps below](#copilot-studio) |
+| **Microsoft 365 Copilot** (work or school account) | Yes, with an admin | Build the agent in Copilot Studio, then publish it to Microsoft 365 Copilot: [steps below](#microsoft-365-copilot) |
+| **Microsoft Copilot** (copilot.microsoft.com, Windows and mobile apps, personal account) | No | It has no third-party connectors or MCP support |
+| **GitHub Copilot** (VS Code, Copilot CLI) | Yes | See the [GitHub Copilot guide](/integrations/vscode) |
+
+## Copilot Studio
+
+Copilot Studio agents connect to MCP servers that use Streamable HTTP, which is what `https://api.nitrosend.com/mcp` serves. Today, connect with a Nitrosend API key.
+
+### Step 1: Create a Nitrosend API key
+
+In the Nitrosend dashboard, go to **Settings > API Keys** ([app.nitrosend.com/my/settings/api-keys](https://app.nitrosend.com/my/settings/api-keys)) and create a key. Keys start with `nskey_live_` and belong to one brand, so create the key in the brand the agent should work in. Every key sends real email: there is no test mode. See [Authentication](/authentication).
+
+### Step 2: Add the MCP tool
+
+1. In [Copilot Studio](https://copilotstudio.microsoft.com), open your agent and go to **Tools**.
+2. Select **Add a tool**, then **New tool**, then **Model Context Protocol**.
+3. Fill in the server details:
+   - **Server name:** `Nitrosend`
+   - **Server description:** `Email marketing: draft and send campaigns, build automated flows, manage contacts and segments, and report on results in Nitrosend.`
+   - **Server URL:** `https://api.nitrosend.com/mcp`
+4. For authentication, select **API key**, set **Type** to **Header** and enter `Authorization` as the header name.
+5. Select **Create**.
+
+### Step 3: Connect and add it to your agent
+
+1. On **Add tool**, select **Create a new connection**.
+2. When asked for the API key, enter `Bearer` (capital B) followed by a space and your key, for example `Bearer nskey_live_...`. Nitrosend reads the key from the `Authorization` header only in that exact form.
+3. Select **Add to agent**.
+
+### Step 4: Test it
+
+In the agent's test pane, ask:
+
+```
+What's my Nitrosend account status?
+```
+
+The agent calls `nitro_get_status` and shows your account, brand and sending readiness. Then try:
+
+```
+Draft a welcome email for new subscribers in Nitrosend and send me a test
+```
+
+Composing never sends. Campaigns and flows go live only after a separate approval step.
+
+<Warning>
+  Everyone who uses an agent through this connection acts on the brand that owns the API key. Share the agent only with people who should run that brand's email, and revoke the key in **Settings > API Keys** if it leaks.
+</Warning>
+
+### OAuth sign-in (coming)
+
+Copilot Studio also offers **OAuth 2.0** (Dynamic discovery, Dynamic or Manual), which would let each person sign in with their own Nitrosend account instead of sharing a key. Microsoft requires the server to issue a client secret during client registration. Nitrosend support for this is in progress, so none of the OAuth 2.0 options work with Nitrosend yet. Until it ships, use the API key route above.
+
+## Microsoft 365 Copilot
+
+Microsoft 365 Copilot uses agents and connectors that your Microsoft 365 admin manages. To use Nitrosend there:
+
+1. Build an agent in Copilot Studio with the Nitrosend MCP tool, as above.
+2. Publish the agent and turn on the **Teams and Microsoft 365 Copilot** channel in Copilot Studio.
+3. Your admin approves and deploys it in the Microsoft 365 admin center.
+
+People in your organization then find the agent in Microsoft 365 Copilot and can ask it to draft and report on email. Everyone who uses the agent acts on the brand that owns its API key, so deploy it only to people who should run that brand's email. Nitrosend is not yet listed in Microsoft's connector gallery or Microsoft Marketplace.
+
+## Consumer Microsoft Copilot
+
+Microsoft Copilot at copilot.microsoft.com, in Windows and in the mobile apps connects only to a fixed list of services Microsoft built in, such as OneDrive, Outlook.com and Gmail. It can't add third-party connectors or MCP servers, so it can't use Nitrosend. Use one of these instead:
+
+<CardGroup cols={2}>
+  <Card title="ChatGPT" icon="cpu-chip" href="/integrations/chatgpt">
+    Add the official Nitrosend plugin from ChatGPT's plugin directory.
+  </Card>
+  <Card title="Claude Desktop" icon="chat-bubble-left" href="/integrations/claude-desktop">
+    Enable the official Nitrosend connector under Settings, Connectors.
+  </Card>
+  <Card title="GitHub Copilot" icon="code-bracket-square" href="/integrations/vscode">
+    Install the Nitrosend plugin in VS Code or Copilot CLI.
+  </Card>
+  <Card title="Google Gemini" icon="sparkles" href="/integrations/gemini">
+    Use Nitrosend from Antigravity, the Gemini app or Gemini CLI.
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="The tool returns 401 Unauthorized">
+    Check that the header name is `Authorization` and the connection value starts with `Bearer ` (capital B, then a space) followed by the full `nskey_live_` key. Edit the connection and enter it again if needed.
+  </Accordion>
+  <Accordion title="The connection fails with SSE or transport errors">
+    Copilot Studio supports Streamable HTTP MCP servers, which is what Nitrosend serves. Use the URL `https://api.nitrosend.com/mcp` exactly, with no `/sse` suffix.
+  </Accordion>
+  <Accordion title="The agent works on the wrong brand">
+    API keys belong to one brand. Create a key in the brand you want and update the connection.
+  </Accordion>
+</AccordionGroup>
+
+## Building your own app instead
+
+Calling Nitrosend from your own code or a Power Automate flow? Use the [REST API](/integrations/rest-api) with an API key. The [API reference](/api/) is generated from the OpenAPI spec.

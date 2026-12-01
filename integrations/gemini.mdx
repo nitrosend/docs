@@ -1,23 +1,76 @@
 ---
-title: Google Gemini
-description: Connect Nitrosend to Gemini CLI via MCP for AI-powered email marketing
+title: Google Gemini and Antigravity
+description: Connect Nitrosend to Google Antigravity, the Gemini app or Gemini CLI over MCP, and pick the right route for your Google account
 ---
 
-# Google Gemini + Nitrosend MCP
+# Google Gemini and Antigravity + Nitrosend
 
-Gemini CLI has native MCP support, giving you the full Nitrosend toolkit — every public tool, live Brand Kit context, and account state — directly in your terminal.
+Google has three places where an agent can use Nitrosend. All three connect to the same remote MCP server, `https://api.nitrosend.com/mcp`, and sign in with OAuth, so there is no API key to paste.
 
-## Setup
+## Which Gemini are you using?
 
-### Step 1: Add the MCP server
+| You use | Route | Who it's for |
+|---|---|---|
+| **Google Antigravity** (app, IDE or `agy` CLI) | Install the Nitrosend plugin: [Antigravity guide](/integrations/antigravity) | Recommended. Google's agent app and the successor to Gemini CLI for Google AI Pro and Ultra subscribers |
+| **Gemini app** (gemini.google.com) | Add Nitrosend as a custom app: [steps below](#gemini-app) | Personal Google accounts where custom apps are available |
+| **Gemini CLI** | `gemini mcp add` or the Nitrosend extension: [steps below](#gemini-cli) | Paid Gemini API key or Gemini Enterprise Agent Platform key users, and Gemini Code Assist Standard or Enterprise licenses |
 
-Run this in your terminal:
+<Info>
+  Since June 18, 2026, Gemini CLI no longer serves Google AI Pro and Ultra subscribers or the free Gemini Code Assist for individuals tier. Google moved those users to Antigravity. Gemini CLI still works with a paid Gemini API key, a Gemini Enterprise Agent Platform API key, or a Code Assist Standard or Enterprise license. See [Google's announcement](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/).
+</Info>
+
+## Google Antigravity (recommended)
+
+One command installs the remote MCP server, 20 Nitrosend skills and an email marketing agent:
 
 ```bash
-gemini mcp add --scope user --transport http nitrosend https://api.nitrosend.com/mcp
+agy plugin install https://github.com/nitrosend/claude
 ```
 
-`--scope user` makes Nitrosend available in every project. Prefer to edit the config yourself? Add this to `~/.gemini/settings.json` instead:
+This needs the `agy` CLI, which the Antigravity App and IDE don't put on your PATH: [install it first](/integrations/antigravity#step-1-install) if `agy --version` fails. Then authenticate `nitrosend` under **Customizations** in Antigravity. The [Antigravity guide](/integrations/antigravity) has the full steps, the MCP-only config and troubleshooting.
+
+## Gemini app
+
+Add Nitrosend to the Gemini app as a custom app. You can only add custom apps in Gemini on the web.
+
+<Steps>
+  <Step title="Open Connected Apps">
+    In [gemini.google.com](https://gemini.google.com), open **Settings** and go to **Connected Apps**.
+  </Step>
+  <Step title="Add a custom app">
+    Click **Add a custom app**, paste `https://api.nitrosend.com/mcp` as the MCP server URL and click **Next**. Leave the advanced credential fields empty: Nitrosend registers Gemini automatically.
+  </Step>
+  <Step title="Sign in">
+    Sign in to Nitrosend in the window that opens, or create a free account. Before connecting, you can [choose access to one account or brand](/integrations/overview#choose-connection-access).
+  </Step>
+  <Step title="Use it">
+    Start a new chat and ask: `What's my Nitrosend account status?`
+  </Step>
+</Steps>
+
+<Info>
+  Google limits custom apps to personal Google accounts for people 18 or older, in the US, with Gemini set to English and History turned on. Work and school accounts can't add them. If you don't see **Add a custom app**, your account doesn't have custom apps yet; use [Antigravity](/integrations/antigravity) instead. Nitrosend is not yet listed in Google's Connected Apps directory, so add it by URL as above.
+</Info>
+
+## Gemini CLI
+
+For Gemini CLI users with a paid Gemini API key, a Gemini Enterprise Agent Platform API key, or a Code Assist Standard or Enterprise license.
+
+### Step 1: Add Nitrosend
+
+Add the MCP server for every project:
+
+```bash
+gemini mcp add -s user -t http nitrosend https://api.nitrosend.com/mcp
+```
+
+Or install the Nitrosend extension, which adds the same server:
+
+```bash
+gemini extensions install https://github.com/nitrosend/gemini
+```
+
+Prefer to edit the config yourself? Add this to `~/.gemini/settings.json`:
 
 ```json
 {
@@ -29,48 +82,66 @@ gemini mcp add --scope user --transport http nitrosend https://api.nitrosend.com
 }
 ```
 
-Using Google Antigravity? It needs `serverUrl` instead of `httpUrl`. See the [Antigravity guide](/integrations/antigravity).
+<Warning>
+  `httpUrl` is for Gemini CLI only. Antigravity needs `serverUrl`; see the [Antigravity guide](/integrations/antigravity).
+</Warning>
 
 ### Step 2: Sign in
 
-Start Gemini CLI and run `/mcp auth nitrosend`. Your browser opens the Nitrosend sign-in: log in or create a free account. No API key needed.
+Start Gemini CLI with `gemini`, then run:
+
+```
+/mcp auth nitrosend
+```
+
+Your browser opens the Nitrosend sign-in: log in or create a free account. Run `/mcp list` to check that `nitrosend` shows as connected.
 
 ### Step 3: Use it
 
-```bash
-gemini "Check my Nitrosend account status and draft a welcome email"
-```
+Stay in the interactive session so Gemini can ask before each Nitrosend action, and type:
 
-```bash
-gemini "Create a campaign for our product launch and target my VIP segment"
+```
+Check my Nitrosend account status and draft a welcome email
 ```
 
 Gemini now has every public Nitrosend MCP tool: composing emails, managing contacts, building flows, checking analytics and more.
 
 <Tip>
-  MCP gives Gemini your full Brand Kit context — colors, fonts, tone of voice — so emails it creates are on-brand without extra prompting.
+  MCP gives Gemini your Brand Kit: colors, fonts and tone of voice. Emails it drafts are on brand without extra prompting.
 </Tip>
 
-## Example workflows
+## Example prompts
 
-### Set up Brand Kit + compose
+These work in Antigravity, the Gemini app and Gemini CLI.
 
-```bash
-gemini "Scrape my Brand Kit from https://mysite.com and draft a product announcement email"
+```
+Scrape my Brand Kit from https://mysite.com and draft a product announcement email
 ```
 
-### Build a flow
-
-```bash
-gemini "Create a welcome flow that sends 3 emails over a week when someone subscribes"
+```
+Create a welcome flow that sends 3 emails over a week when someone subscribes
 ```
 
-### Check performance
-
-```bash
-gemini "Show me insights for my last campaign compared to benchmarks"
 ```
+Show me insights for my last campaign compared to benchmarks
+```
+
+Composing never sends. Campaigns and flows go live only after a separate approval step.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Gemini CLI says my account is no longer supported">
+    Google AI Pro, Ultra and free Code Assist accounts moved to Antigravity on June 18, 2026. Follow the [Antigravity guide](/integrations/antigravity) to install the `agy` CLI and the Nitrosend plugin. If you had Gemini CLI extensions, `agy plugin import gemini` brings them across.
+  </Accordion>
+  <Accordion title="I can't find Add a custom app in the Gemini app">
+    Custom apps are web only and limited to eligible personal accounts (see the note above). Check you're signed in with a personal Google account on gemini.google.com, or use Antigravity.
+  </Accordion>
+  <Accordion title="Gemini CLI shows nitrosend as disconnected">
+    Run `/mcp auth nitrosend` again. If the config was edited by hand, check it uses `httpUrl` and is valid JSON.
+  </Accordion>
+</AccordionGroup>
 
 ## Building your own app instead
 
-Calling Nitrosend from your own code with the Google AI SDK rather than from Gemini CLI? Use the [REST API](/integrations/rest-api) with an API key. The [API reference](/api/) is generated from the OpenAPI spec.
+Calling Nitrosend from your own code with the Google Gen AI SDK rather than from a Gemini client? Use the [REST API](/integrations/rest-api) with an API key. The [API reference](/api/) is generated from the OpenAPI spec.

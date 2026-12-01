@@ -1,32 +1,59 @@
 ---
 title: Google Antigravity
-description: Install the Nitrosend plugin in Google Antigravity, or connect the Nitrosend MCP server with serverUrl
+description: Install the Nitrosend plugin in Google Antigravity with agy plugin install, or connect the Nitrosend MCP server with serverUrl
 ---
 
 # Google Antigravity + Nitrosend
 
-[Google Antigravity](https://antigravity.google) runs agents in its App, CLI (`agy`) and IDE extensions. The Nitrosend plugin adds the remote MCP server, seven Nitrosend skills and an email marketing agent in one install. Sign-in uses OAuth, so there is no API key to paste.
+[Google Antigravity](https://antigravity.google) runs agents in its App, CLI (`agy`) and IDE. It is Google's successor to Gemini CLI for Google AI Pro and Ultra subscribers and the free Code Assist for individuals tier. The Nitrosend plugin adds the remote MCP server, 20 Nitrosend skills and an email marketing agent in one install. Sign-in uses OAuth, so there is no API key to paste.
+
+<Info>
+  Nitrosend is not in the Antigravity Marketplace yet. Until it is, install the plugin straight from GitHub as shown below. It is the same plugin.
+</Info>
 
 ## Option 1: Install the plugin (recommended)
 
 ### Step 1: Install
 
-From your shell:
+The Antigravity App and IDE don't put `agy` on your PATH. If `agy --version` says `command not found`, install the CLI with Google's installer ([Antigravity getting started](https://antigravity.google/docs/getting-started?tab=cli)):
+
+<Tabs>
+  <Tab title="macOS and Linux">
+    ```bash
+    curl -fsSL https://antigravity.google/cli/install.sh | bash
+    ```
+
+    It installs to `~/.local/bin/agy`. If that folder isn't on your PATH, add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile and open a new terminal.
+  </Tab>
+  <Tab title="Windows (PowerShell)">
+    ```powershell
+    irm https://antigravity.google/cli/install.ps1 | iex
+    ```
+
+    It installs to `C:\Users\<username>\AppData\Local\agy\bin`. Open a new terminal before running `agy`.
+  </Tab>
+</Tabs>
+
+Then install the plugin:
 
 ```bash
 agy plugin install https://github.com/nitrosend/claude
 ```
 
-The CLI installs plugins to `~/.gemini/config/plugins/`, which the Antigravity App and IDE also read. Check it with `agy plugin list`; you should see `nitrosend` with 7 skills, 1 agent and 1 MCP server.
+The CLI installs plugins to `~/.gemini/config/plugins/`, which the Antigravity App and IDE also read. Check it with `agy plugin list`; you should see `nitrosend` with 20 skills, 1 agent and 1 MCP server.
+
+<Tip>
+  Rather not install the CLI? Use [Option 2](#option-2-mcp-server-only) below: add a short JSON entry to your MCP config and authenticate in the Antigravity App, with no CLI.
+</Tip>
 
 ### Step 2: Sign in
 
 1. Open Agent settings with **Cmd + ,** (macOS) or **Ctrl + ,** (Windows and Linux).
-2. Go to **Customizations** and click **Authenticate** next to `nitrosend`.
+2. Go to **Customizations > Installed > MCP Servers** and click **Authenticate** next to `nitrosend`.
 3. Sign in to Nitrosend in your browser, or create a free account. Choose the account and access, then click **Connect**.
 4. Copy the authorization code Antigravity shows, paste it into the settings panel and click **Submit**.
 
-Antigravity stores the token and refreshes it for you.
+Antigravity stores the token and refreshes it for you. If the Nitrosend tools don't show up in the current conversation, start a new one.
 
 ### Step 3: Verify
 
@@ -43,10 +70,14 @@ It calls `nitro_get_status` and shows your account, current brand and sending re
 | Component | Name |
 |---|---|
 | MCP server | `nitrosend` at `https://api.nitrosend.com/mcp` |
-| Skills | `nitrosend-setup`, `compose-email`, `send-campaign`, `send-transactional`, `build-flow`, `import-contacts`, `nitrosend-analytics` |
 | Agent | `email-marketer` |
+| Setup and sending skills | `nitrosend-setup`, `email-brand-kit`, `compose-email`, `send-campaign`, `send-transactional`, `email-deliverability-check` |
+| Audience skills | `import-contacts`, `contacts-and-segments`, `signup-form-builder` |
+| Flow skills | `build-flow`, `welcome-email-series`, `abandoned-cart-emails` |
+| Migration skills | `email-platform-migration`, `klaviyo-migration`, `mailchimp-migration` |
+| Other skills | `nitrosend-analytics`, `email-integrations`, `shopify-email-marketing`, `shared-email-inbox`, `agency-client-email` |
 
-Composing never sends. Campaigns and flows go live only after a separate approve step, and the skills tell the agent to stop and ask you first.
+Composing never sends. Campaigns and flows go live only after a separate approval step, and the skills tell the agent to stop and ask you first.
 
 ## Option 2: MCP server only
 
@@ -62,19 +93,17 @@ Add Nitrosend to `~/.gemini/config/mcp_config.json` for every workspace, or to `
 }
 ```
 
-Or from your shell:
-
-```bash
-agy mcp add nitrosend https://api.nitrosend.com/mcp
-```
-
-Then sign in as in Step 2 above.
+In the CLI you can also type `/mcp` to open the MCP manager. Then sign in as in Step 2: go to **Customizations > Installed > MCP Servers** and click **Authenticate** next to `nitrosend`.
 
 <Warning>
-  Antigravity needs `serverUrl` (or `url`). The `httpUrl` key from the [Gemini CLI](/integrations/gemini) config is not supported and the server will not load.
+  Antigravity needs `serverUrl` (or `url`). The `httpUrl` key from the [Gemini CLI](/integrations/gemini#gemini-cli) config is not supported and the server will not load.
 </Warning>
 
 To add the skills without the plugin, run `npx skills add nitrosend/claude`.
+
+## Coming from Gemini CLI?
+
+If you installed the Nitrosend extension in Gemini CLI, `agy plugin import gemini` converts your local Gemini extensions into Antigravity plugins. A server added with `gemini mcp add` is not an extension, so add it again with Option 1 or 2. Installing the Nitrosend plugin fresh with Option 1 gets you the full set of 20 skills.
 
 ## Example prompts
 
@@ -94,10 +123,13 @@ Show me open and click rates for my last campaign compared to benchmarks.
 
 <AccordionGroup>
   <Accordion title="The plugin installs but Nitrosend tools are missing">
-    Run `agy plugin list` and check `nitrosend` is enabled with 1 MCP server. Then authenticate `nitrosend` under Agent settings, Customizations. Tools appear once sign-in completes.
+    Run `agy plugin list` and check that `nitrosend` is enabled with 1 MCP server. Then authenticate `nitrosend` under **Customizations > Installed > MCP Servers** and start a new conversation. Tools appear once sign-in completes.
   </Accordion>
   <Accordion title="The MCP server does not load">
     Check the config is valid JSON and uses `serverUrl`, not `httpUrl`. Antigravity supports Streamable HTTP, which is what `https://api.nitrosend.com/mcp` serves.
+  </Accordion>
+  <Accordion title="The agent calls the REST API instead of the MCP tools">
+    Ask it to use the Nitrosend MCP tools and to call `nitro_get_status`. Connecting through MCP gives the agent your Brand Kit and account context; the REST API is for app code you are building.
   </Accordion>
   <Accordion title="Sign-in lands on the wrong Nitrosend account">
     Antigravity keeps MCP tokens in `~/.gemini/antigravity/mcp_oauth_tokens.json`. Remove the `nitrosend` entry, authenticate again and pick the right account and access on the Nitrosend sign-in page. See [choose connection access](/integrations/overview#choose-connection-access).
