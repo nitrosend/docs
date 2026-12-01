@@ -20,7 +20,7 @@ Copilot Studio agents connect to MCP servers that use Streamable HTTP, which is 
 
 ### Step 1: Create a Nitrosend API key
 
-In the Nitrosend dashboard, go to **Settings > API Keys** ([app.nitrosend.com/my/settings/api-keys](https://app.nitrosend.com/my/settings/api-keys)) and create a key. Keys start with `nskey_live_` and belong to one brand, so create the key in the brand the agent should work in. Every key sends real email: there is no test mode. See [Authentication](/authentication).
+In the Nitrosend dashboard, go to **Settings > API Keys** ([app.nitrosend.com/my/settings/api-keys](https://app.nitrosend.com/my/settings/api-keys)) and create a key. Keys start with `nskey_live_` and belong to one brand, so create the key in the brand the agent should work in. Create a separate key just for Copilot Studio, so you can revoke it without breaking your other integrations. Every key sends real email: there is no test mode. See [Authentication](/authentication).
 
 ### Step 2: Add the MCP tool
 
@@ -53,7 +53,7 @@ The agent calls `nitro_get_status` and shows your account, brand and sending rea
 Draft a welcome email for new subscribers in Nitrosend and send me a test
 ```
 
-Composing never sends. Campaigns and flows go live only after a separate approval step.
+Composing never sends. A test goes only to the address you give, and it is a real email. Campaigns and flows go live only after a separate approval step.
 
 <Warning>
   Everyone who uses an agent through this connection acts on the brand that owns the API key. Share the agent only with people who should run that brand's email, and revoke the key in **Settings > API Keys** if it leaks.

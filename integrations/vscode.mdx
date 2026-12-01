@@ -20,7 +20,7 @@ Nitrosend is in the [awesome-copilot](https://github.com/github/awesome-copilot)
     ```
   </Tab>
   <Tab title="VS Code">
-    Open the agent plugins view in VS Code, search for **nitrosend** in the awesome-copilot marketplace and click **Install**.
+    Open the agent plugins view in VS Code (run **Chat: Open Customizations** from the command palette and go to **Browse**), search for **nitrosend** in the awesome-copilot marketplace and click **Install**.
   </Tab>
 </Tabs>
 
@@ -30,7 +30,7 @@ The plugin adds the Nitrosend MCP server at `https://api.nitrosend.com/mcp`. The
 
 1. In VS Code, open the Extensions view and search for `@mcp nitrosend`.
 2. Click **Install** on the Nitrosend card.
-3. When VS Code asks to authenticate with Nitrosend, sign in in your browser.
+3. When VS Code asks to authenticate with Nitrosend, sign in through your browser.
 
 If VS Code asks for `NITROSEND_API_KEY` instead of opening sign-in, it picked the local package: remove that server and use Option 1 or Option 3, which sign in with OAuth.
 
@@ -95,7 +95,7 @@ Composing never sends. Campaigns and flows go live only after a separate approva
 
 <AccordionGroup>
   <Accordion title="VS Code asks for an API key instead of opening sign-in">
-    You installed the local package rather than the remote server. Remove it and add the `type: "http"` entry from Option 3, which signs in with OAuth.
+    You installed the local package rather than the remote server. Remove it and use Option 1, or add the `"type": "http"` entry from Option 3, which signs in with OAuth.
   </Accordion>
   <Accordion title="The sign-in window doesn't open">
     Update VS Code and the GitHub Copilot Chat extension to the latest versions and check that Copilot is signed in. Then run **MCP: List Servers**, select `nitrosend` and start it again.
