@@ -23,6 +23,10 @@ Lead searches, address checks, enrichment and managed AI show an estimate or pri
 
 In Outreach, choose **Email accounts** → **Connect email account**. Connect Gmail or Google Workspace, Microsoft 365, or an SMTP mailbox. A connection makes the address available. Choose the sending address for each outreach in its **Sending** tab.
 
+Each email account sends up to its **Daily limit**: 30 emails a day unless you change it with **Edit** in **Email accounts**. Warm-up is on for each account unless you turn it off. A warming account starts at 10 emails a day, or its daily limit if that is lower. After that, each day's allowance is 20% more than the most emails booked on any day in the past week, rounded up, never below the starting allowance and never above the daily limit. People beyond today's allowance are scheduled for a later day.
+
+The **Today** column shows the emails booked against today's allowance. While the account warms up, it also shows how many sending days remain until the daily limit if the account sends its full allowance each day. If hard bounces run high, growth pauses and **Today** shows **Warm-up on hold** with this week's bounce count; check the addresses you're sending to before adding more people. Daily limits reset at midnight UTC, and your email provider's own limits still apply. Turn off **Warm up this email account** only for an account that already sends this many emails every day.
+
 Each Brand gets one included Nitrosend reply Inbox for Outreach when it first sets up sending or creates a draft. This Inbox is separate from the Brand's sending address. You can use an eligible existing Nitrosend Inbox instead.
 
 **Gmail stays send-only.** With an active Nitrosend reply Inbox selected in **Sending**, new Gmail outreach emails can direct replies there and use automatic follow-ups. Check bounces and vacation responses in Gmail. Without an available reply Inbox, Gmail sends the first email only, and you check replies in Gmail. Optional forwarding for replies sent directly to Gmail is under **Email accounts**. Set up the rule in Gmail and review what it will copy before turning it on.
