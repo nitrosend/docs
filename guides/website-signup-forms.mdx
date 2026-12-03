@@ -108,7 +108,11 @@ A signup adds the contact to the list you chose, which fires that list's **Add t
 2. Set its trigger to **Add to list** (`list_add`) filtered to your signup list.
 3. Set it live.
 
-Every website signup now enters that flow on its own. No extra wiring.
+Every website signup that adds someone to the list now enters that flow on its own. No extra wiring.
+
+## When someone who unsubscribed signs up again
+
+A signup can't resubscribe an address by itself. If the address unsubscribed from your brand earlier, Nitrosend instead emails it a confirmation from your brand, "Confirm you want emails from [your brand]", with a link that works for 7 days. When the person confirms, they're subscribed again and added to the list. If they weren't on the list already, that starts its welcome flow. An address with an active bounce or spam-complaint block gets no email and stays blocked.
 
 ## Test it
 

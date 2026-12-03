@@ -180,6 +180,13 @@ Ask your agent or use the API to view suppressed addresses and their reasons. Su
 Ask your agent: "Show my Nitrosend suppression list with the reason for each address."
 ```
 
+### How do I resubscribe someone who unsubscribed?
+Only with their permission. If they sign up again through one of your forms, Nitrosend emails them a link to confirm, and confirming subscribes them again (see [When someone who unsubscribed signs up again](/guides/website-signup-forms#when-someone-who-unsubscribed-signs-up-again)). If they asked you directly, record that consent: ask your agent to resubscribe them, or set `opt_in: true` on the contact through the [REST API](/integrations/rest-api#create-a-contact). Keep evidence that they agreed. Resubscribing doesn't lift an active bounce or spam-complaint block.
+
+```text
+Ask your agent: "Resubscribe jane@example.com in Nitrosend. She asked me to add her back."
+```
+
 ### How do I delete contacts, or clear out an import?
 In Contacts, filter to the contacts you want, for example by list or tag, then select them; to include every match, tick the header box and choose Select all matching. Choose Delete and confirm the count. Deleting is permanent and removes their list memberships and events, while unsubscribes, bounces and complaints are kept, so those addresses stay blocked if you import them again. A contact that is still in use, such as one with an Inbox conversation or a list verification in progress, is kept, and the summary tells you how many were kept. Large deletes run in the background, and the account owner gets an email when they finish.
 
@@ -204,6 +211,14 @@ Use Outreach, which is in Beta by invitation. Outreach sends personal emails fro
 
 ### How do I get the Agent Inbox?
 The Agent Inbox is where replies land for your agent and your team to answer. Open Inbox in the dashboard to set up your first inbox. See [Using the Agent Inbox](/guides/agent-inbox) for setup.
+
+### Can I get notified when someone replies?
+There's no setting that emails you about each reply. Replies go to your brand's default Reply-To address, which you set under **Brand → Sender** (see [Set a reply-to address](/guides/sending-domains#set-a-reply-to-address)). Point it at a mailbox you check.
+
+When replies reach Nitrosend, through an [Agent Inbox](/guides/agent-inbox) address or a connected mailbox that reads replies, you can also pass them on to Slack, Zapier or similar:
+
+- Subscribe a [webhook](/integrations/webhooks#replies) to `email.received`. It reports mail that reaches an Agent Inbox address, replies included, and replies to your emails that come back into a connected mailbox.
+- Or build a flow that starts on **Email reply received**, which fires on replies to your emails, and add a **Send Webhook** step.
 
 ### What should I check before sending with a transactional template?
 Approve the template before using it for transactional sends. Check that its event-data merge tags use the documented syntax, then test the message.
