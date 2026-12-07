@@ -33,7 +33,7 @@ does not send any email. An existing custom sender stays selected until you
 choose to replace it.
 
 Under **Settings → Domains**, your Nitrosend address is listed with your domains.
-Open it and select **Use this address** to make it your default.
+Open it, choose a name if asked and select **Activate Nitrosend sender**.
 
 The shared `nitrosend.net` sender is paced, so larger sends go out gradually.
 Small bursts are allowed, and individual flow and transactional messages go
@@ -183,13 +183,17 @@ send will never affect receipts or password resets. This is most useful for
 ## Set a reply-to address
 
 Your send-from address doesn't have to be where replies land. Set a **Reply-To**
-under **Brand → Sender** ([app.nitrosend.com/my/brand/sender](https://app.nitrosend.com/my/brand/sender)) and replies go to whatever inbox you like — independent of
-the subdomain you send from.
+under **Brand → Sender** ([app.nitrosend.com/my/brand/sender](https://app.nitrosend.com/my/brand/sender)) and replies go to whatever inbox you like, whichever
+subdomain you send from.
 
 For example, send from `news@send.yourdomain.com` but have replies arrive at
 `hello@yourdomain.com`. The Reply-To can be any mailbox you actually monitor, on
 another domain used by your business. Keep sender details accurate and use a
 working mailbox your team monitors.
+
+In the flow editor, an email step's **Delivery settings** has **From name** and
+**Reply-to**; leave either blank to use the brand's. Outreach sequences use the
+email accounts and any reply Inbox chosen in their **Sending** tab.
 
 ## How sending capacity grows
 

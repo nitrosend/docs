@@ -1931,6 +1931,13 @@
             },
             "maxItems": 5,
             "description": "Saved test-send addresses; [] clears."
+          },
+          "confirm": {
+            "type": "boolean",
+            "default": false
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "additionalProperties": false

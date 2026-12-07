@@ -245,7 +245,8 @@ still returns the original message.
 
 `GET /v1/my/messages/lookup?idempotency_key=...` (or `?id=...`) reads one
 message back by the key it was sent under: what was asked to be sent, its
-`thread_id`, and its `status`, which is `scheduled` (with `scheduled_for`),
+`thread_id`, and its `status`, which can be `pending` while a content check is
+outstanding, `scheduled` (with `scheduled_for` when available),
 `sent` (with `sent_at`), `refused` before it went (with `refusal.code`, such as
 `inbound_since` or `recipient_suppressed`), or `failed`. `item` is null when no
 message has the key. Use it to settle a send whose answer was lost, or one
@@ -265,6 +266,21 @@ Every send requires an idempotency key, in the `Idempotency-Key` header or the
 `400 idempotency_key_required`. Give each message its own stable key and reuse
 it only to retry that message: the same key with the same payload returns the
 original message, and with a different payload returns `409 idempotency_conflict`.
+
+Every email is checked for content before it goes out. When a new
+transactional email needs a content check, the API can return `201` with the
+message `queued` and `status_reason_code` `content_review_pending`. Follow it
+with `GET /v1/my/messages/{id}`, or register a [webhook](/integrations/webhooks)
+for sending outcomes, rather than sending it again. If the message shows
+`delivery_evidence_pending`, `admission_retry_at` gives its next retry, and
+Nitrosend retries the check on the same message for up to 24 hours. A
+personalized email can also show `rendered_content_review_pending`. If it shows
+`email_under_review`, approval resumes the original queued message through the
+remaining delivery checks. A refusal found after the send was accepted shows as
+a failed message with `failure_code`, `failure_reason` and, where available,
+`failure_how_to_fix`. If the request itself returns `503 delivery_evidence_pending`,
+wait for its `Retry-After`, then retry the same payload with the same
+idempotency key.
 
 Ordinary HTML author comments do not count as personalization placeholders.
 Visible content, including Outlook conditional content, still needs valid,
