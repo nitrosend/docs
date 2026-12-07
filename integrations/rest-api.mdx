@@ -245,11 +245,12 @@ still returns the original message.
 
 `GET /v1/my/messages/lookup?idempotency_key=...` (or `?id=...`) reads one
 message back by the key it was sent under: what was asked to be sent, its
-`thread_id`, and its `status`, which can be `pending` while a content check is
-outstanding, `scheduled` (with `scheduled_for` when available),
+`thread_id`, and its `status`, which can be `pending` while the checks Nitrosend
+runs before delivery are still going (`status_reason_code` says which, and
+`admission_retry_at` when it retries), `scheduled` (with `scheduled_for` when available),
 `sent` (with `sent_at`), `refused` before it went (with `refusal.code`, such as
-`inbound_since` or `recipient_suppressed`), or `failed`. Look the key up in the
-brand you sent from: `item` is null when no matching message was found in that
+`inbound_since` or `recipient_suppressed`), or `failed`. Look the key or ID up in
+the brand you sent from: `item` is null when no matching message was found in that
 brand at the time of lookup. Use it to settle a send whose answer was lost, or
 one that was accepted to go out later.
 
@@ -268,20 +269,22 @@ Every send requires an idempotency key, in the `Idempotency-Key` header or the
 it only to retry that message: the same key with the same payload returns the
 original message, and with a different payload returns `409 idempotency_conflict`.
 
-Every email is checked for content before it goes out. When a new
+Nitrosend can check an email's content before it goes out. When a new
 transactional email needs a content check, the API can return `201` with the
-message `queued` and `status_reason_code` `content_review_pending`. Follow it
-with `GET /v1/my/messages/{id}`, or register a [webhook](/integrations/webhooks)
-for sending outcomes, rather than sending it again. If the message shows
-`delivery_evidence_pending`, `admission_retry_at` gives its next retry, and
-Nitrosend retries the check on the same message for up to 24 hours. A
-personalized email can also show `rendered_content_review_pending`. If it shows
+message's `status` `queued` and `status_reason_code` `content_review_pending`.
+Follow it with `GET /v1/my/messages/{id}`, or register a
+[webhook](/integrations/webhooks) for sending outcomes, rather than sending it
+again. If its `status_reason_code` is `delivery_evidence_pending`,
+`admission_retry_at` gives its next retry, and Nitrosend retries the check on
+the same message for up to 24 hours. A personalized email can also have
+`status_reason_code` `rendered_content_review_pending`. If it is
 `email_under_review`, approval resumes the original queued message through the
-remaining delivery checks. A refusal found after the send was accepted shows as
-a failed message with `failure_code`, `failure_reason` and, where available,
-`failure_how_to_fix`. If the request itself returns `503 delivery_evidence_pending`,
-wait for its `Retry-After`, then retry the same payload with the same
-idempotency key.
+remaining delivery checks. A refusal already known before acceptance can return
+`422`; one found after the send was accepted shows as a failed message with
+`failure_code`, `failure_reason` and, where available, `failure_how_to_fix`. If
+the request itself returns `503 delivery_evidence_pending`, wait until its
+`retry_at` (also sent as the `Retry-After` header), then retry the same payload
+with the same idempotency key.
 
 Ordinary HTML author comments do not count as personalization placeholders.
 Visible content, including Outlook conditional content, still needs valid,
@@ -390,8 +393,8 @@ The request must contain exactly one of `contact_channel_ids`, `contact_ids`,
 `list_id`, or `segment_id`. Reusing the key with the same audience returns or
 resumes the same operation; changing the audience conflicts. Poll the operation
 and list its retained per-candidate items. Validation does not prove consent;
-qualifying current results contribute to the one standing rank that selects the
-plan allowance.
+qualifying current results contribute to the one standing rank that sets the
+daily sending limit.
 
 ## Endpoint reference
 

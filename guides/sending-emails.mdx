@@ -43,7 +43,7 @@ Every send needs an idempotency key, one per message: a retry with the same key 
 Transactional email accepts `cc` and `bcc` arrays of up to 10 addresses each. The SDK uses the same fields; the CLI accepts `--cc one@example.com,two@example.com` and `--bcc records@example.com`. Copies are email-only, not SMS.
 
 Each distinct To, CC and BCC recipient counts toward
-email credits, your rolling 24-hour sending allowance and sending rates. A copy
+email credits, your daily sending limit and sending rates. A copy
 of every campaign email also uses one credit per copy. Duplicate addresses in
 the same email count once; BCC addresses remain private.
 
@@ -51,7 +51,7 @@ Individual flow and transactional messages receive priority headroom ahead of
 campaigns when they share sending resources. This does not bypass content review,
 suppression or provider limits. Mail queued for pacing continues automatically;
 do not submit it again with another idempotency key. The delivery-status response
-reports pacing separately from your plan allowance. See
+reports pacing separately from your daily sending limit. See
 [shared sender rates](/guides/sending-domains#use-your-nitrosend-address).
 
 Links in transactional messages go straight to their destination. Nitrosend never rewrites them for click tracking, because they often carry sign-in, reset, or confirmation tokens. Open tracking still follows the brand setting in [Open and click tracking](#open-and-click-tracking).
