@@ -47,6 +47,14 @@ or BCC recipient counts on campaign, flow and transactional emails. Test sends
 are excluded. If Nitrosend has approved a temporary allowance for your account,
 that allowance applies.
 
+Marketing email from a shared `nitrosend.net` address goes only to contacts who
+opened or clicked one of your emails in the last 90 days, and to new contacts for
+their first 3 emails. Anyone else is left out of that campaign or flow email,
+and the message records why. Gmail rates every brand on `nitrosend.net`
+together, so mail to people who stopped reading it would send everyone's mail to
+spam. Transactional email is not affected, and email from your own domain goes
+to every subscribed contact.
+
 For sustained campaign volume, connect your own sending subdomain. It does
 not use the shared-domain rate pool; your daily sending limit and other provider
 and safety limits still apply. Upgrading alone does not remove shared-domain pacing
