@@ -26,8 +26,9 @@ plus **Free** and negotiated **Enterprise** terms. Monthly and annual base-plan 
 monthly usage allowances. Annual payment is not an annual pool of email credits.
 
 When a paid plan's included emails for the month run out, sending continues as
-postpaid overage if it's on for your account; Account Billing shows its status.
-Extra emails are billed at the plan's extra-email rate, listed in
+postpaid overage if it's on for your account; Account Billing shows how your
+account pays for extra emails. Shopify-billed accounts pay for eligible extra
+sending from their prepaid balance, so add funds before it runs out. Extra emails are billed at the plan's extra-email rate, listed in
 [PRICING.md](https://nitrosend.com/PRICING.md) and in **Change plan**. There are
 no email credit packs to buy. For more included emails each month, change to a
 larger plan. Free has no extra emails: sending stops at the Free allowance until
@@ -48,9 +49,9 @@ by default, whether you use a Nitrosend address or your own domain. See [how to 
 
 Every brand can prepare one reserved Nitrosend brand-subdomain sender. It does
 not consume the customer-domain allowance. Hosted brand subdomains follow the
-same plan and standing allowances. The standard shared `nitrosend.net` limit is
-10,000 billable recipients per account in a rolling 24 hours, or your plan's
-lower limit. See [Use your Nitrosend address](/guides/sending-domains#use-your-nitrosend-address)
+same daily limits as any sender, and the standard shared `nitrosend.net` limit is
+10,000 billable recipients per account in a rolling 24 hours, or the lower
+Probation limit. See [Use your Nitrosend address](/guides/sending-domains#use-your-nitrosend-address)
 for what counts and how approved temporary allowances apply.
 Daily usage is pooled across the account's brands and includes capacity held
 for queued or unresolved sends. Email credits are separate from daily capacity.
@@ -60,13 +61,14 @@ sending capacity, including campaign copies. Duplicate addresses within one
 email count once. Buying additional brands, customer domains or seats uses
 account-wide capacity; it does not create a separate sending allowance.
 
+Sender standing alone sets the daily sending limit, the same on every plan:
+accounts in Probation can send to 500 recipients per rolling 24 hours, and
+Standard and Trusted accounts have no daily limit beyond the shared
+`nitrosend.net` limit, which sending from your own domain lifts. Upgrading does
+not change it.
 Standing combines attributable delivery history, current positive list
 verification, domain strength and account signals. Sufficient evidence can
-qualify an account on day one; payment alone does not earn trust. Trusted
-receives its full plan allowance without a second volume ramp. Paid plans that
-send from their own verified domain with Standard or Trusted standing have no
-rolling 24-hour recipient limit; Free plans, accounts in Probation and accounts
-without their own domain keep their daily allowance. New sender
+qualify an account on day one; payment alone does not earn trust. New sender
 contexts still require their first-send safety review, and Probation reviews
 each changed content identity. Existing reviewed Enterprise terms remain intact.
 
@@ -143,7 +145,7 @@ Plans and prepaid balance are separate purchase paths:
 
 - Use a plan checkout to change the recurring subscription and entitlements.
 - Add prepaid funds for explicitly approved services such as list verification
-  and contact enrichment.
+  and contact enrichment, and for extra email sending on Shopify-billed accounts.
 
 The `nitro_manage_billing` MCP tool supports both paths without paying on the
 agent's behalf. Billing mutations require an account-scoped API key or an

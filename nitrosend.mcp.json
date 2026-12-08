@@ -92,7 +92,7 @@
     },
     {
       "name": "nitro_query",
-      "description": "Query any Nitrosend entity. Returns paginated results.",
+      "description": "Query any Nitrosend entity, paginated.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -111,13 +111,14 @@
               "messages",
               "suppressions",
               "history",
-              "products"
+              "products",
+              "sources"
             ],
             "description": "Contact full text: nitro_search_contacts."
           },
           "filters": {
             "type": "object",
-            "description": "Filters: flows status/campaign_id/trigger_event/search; campaigns status/search; templates subject; segments/lists name; contacts query/subscribed_email/subscribed_phone/list_id; events name/from/to; imports status; messages channel/status/to; suppressions email/reason/source_provider/active; history source/event_type/tool/actor/correlation_id/resource_uri/from/to; products status/query; all id."
+            "description": "flows status/campaign_id/trigger_event/search; campaigns status/search; templates subject; segments/lists name; contacts query/subscribed_email/subscribed_phone/list_id; events name/from/to; imports status; messages channel/status/to/idempotency_key; suppressions email/reason/source_provider/active/blocking; history source/event_type/tool/actor/correlation_id/resource_uri/from/to; products status/query; all id."
           },
           "page": {
             "type": "integer",
@@ -273,6 +274,9 @@
             "type": "string",
             "maxLength": 128,
             "description": "Required for URL scraping or remote logo fetch; reuse only for an exact retry."
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -287,7 +291,7 @@
     },
     {
       "name": "nitro_ingest",
-      "description": "Store a brand image (PNG, JPEG, GIF, WebP; max 10 MB) from image_file (ChatGPT attachment), image_data, image_url or upload then signed_id. Returns a durable email URL, up to 1200px wide.",
+      "description": "Store a brand image (PNG, JPEG, GIF, WebP) and get a durable email URL. Read a source document or reserve an email_html upload.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -299,6 +303,9 @@
             "type": "string"
           },
           "image_url": {
+            "type": "string"
+          },
+          "url": {
             "type": "string"
           },
           "image_file": {
@@ -327,7 +334,7 @@
           },
           "upload": {
             "type": "object",
-            "description": "Reserve a local-image upload; PUT bytes, then ingest its signed_id.",
+            "description": "Reserve and PUT bytes. Images use signed_id, email_html uses file_id in authoring.source.",
             "required": [
               "kind",
               "filename",
@@ -359,6 +366,9 @@
             "type": "string"
           },
           "content_type": {
+            "type": "string"
+          },
+          "expected_brand_sid": {
             "type": "string"
           }
         },
@@ -410,6 +420,9 @@
           "idempotency_key": {
             "type": "string",
             "description": "Same key returns the first result."
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "required": [
@@ -575,6 +588,9 @@
           },
           "idempotency_key": {
             "type": "string"
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "required": [
@@ -708,6 +724,9 @@
           },
           "idempotency_key": {
             "type": "string"
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -721,15 +740,123 @@
       }
     },
     {
+      "name": "nitro_list_import_sources",
+      "description": "List contact import and sync options.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List import sources"
+      }
+    },
+    {
+      "name": "nitro_prepare_provider_import",
+      "description": "Prepare a one-time import for authorization and approval at review_url.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "destination_list_id": {
+            "type": "integer"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "expected_brand_sid": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "idempotency_key"
+        ]
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Prepare provider import"
+      }
+    },
+    {
+      "name": "nitro_get_provider_import",
+      "description": "Read one-time import status and counts.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "import_id": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "import_id"
+        ]
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get provider import"
+      }
+    },
+    {
+      "name": "nitro_get_setup_link",
+      "description": "Get a browser link to connect an integration or import contacts into this brand.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "connect",
+              "migrate"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "purpose"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get setup link"
+      }
+    },
+    {
       "name": "nitro_manage_template",
-      "description": "Create/edit reusable email templates; based_on clones. Creative work: composition_mode=intent, follow exact next_call. Exact edits: template_id, section_updates, if_version. Broadcasts: nitro_compose_campaign.",
+      "description": "Create/edit email templates. Guided: generate with authoring.kind=guided, goal and idempotency_key. Intent shows layout options. Finished: draft with authoring.kind=template, blocks or html. Edits require template_id and if_version.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "sections": {
             "type": "array",
-            "description": "Email sections; use nitro://schema only for full authoring. Images use public or nitro_ingest media_url/image_url, never signed_id.",
+            "description": "Blocks from nitro://schema. Images use public URLs or media_url, never signed_id.",
             "items": {
               "type": "object"
             }
@@ -802,8 +929,7 @@
               "draft",
               "validate",
               "generate"
-            ],
-            "description": "intent plans; validate checks; draft persists; generate composes and persists."
+            ]
           },
           "contract_id": {
             "type": "string"
@@ -832,8 +958,67 @@
             "type": "string"
           },
           "creative_route_id": {
+            "type": "string"
+          },
+          "layout_id": {
             "type": "string",
-            "description": "Intent-only route id."
+            "description": "Pin a guided layout or choose one from intent."
+          },
+          "authoring": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "guided",
+                  "template",
+                  "blocks",
+                  "html"
+                ]
+              },
+              "layout_id": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "description": "Values keyed by the chosen layout's slot IDs."
+              },
+              "template_id": {
+                "type": "integer"
+              },
+              "template_version": {
+                "type": "integer"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "preheader": {
+                "type": "string"
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "source": {
+                "type": "object",
+                "description": "Exactly one of html or file_id.",
+                "properties": {
+                  "html": {
+                    "type": "string"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
           },
           "source_text": {
             "type": "string",
@@ -882,7 +1067,7 @@
           },
           "draft_meta": {
             "type": "object",
-            "description": "Optional authoring provenance; never blocks.",
+            "description": "Optional; never blocks.",
             "properties": {
               "creative_route_id": {
                 "type": "string"
@@ -899,24 +1084,22 @@
             "type": "string"
           },
           "body": {
-            "type": "string",
-            "description": "Author text (plain) or custom text alternative (designed)."
+            "type": "string"
           },
           "content_format": {
             "type": "string",
             "enum": [
               "designed",
-              "plain"
-            ],
-            "description": "Match source."
+              "plain",
+              "html"
+            ]
           },
           "plain_text_mode": {
             "type": "string",
             "enum": [
               "derived",
               "custom"
-            ],
-            "description": "Text provenance."
+            ]
           },
           "from_name": {
             "type": "string"
@@ -929,7 +1112,7 @@
           },
           "theme": {
             "type": "object",
-            "description": "Brand-theme overrides; logo_url uses public or nitro_ingest media_url/image_url, never signed_id."
+            "description": "logo_url uses a public URL or media_url, never signed_id."
           },
           "template_id": {
             "type": "integer"
@@ -938,8 +1121,7 @@
             "type": "integer"
           },
           "if_version": {
-            "type": "integer",
-            "description": "Version token for conflict-safe writes."
+            "type": "integer"
           },
           "goal": {
             "type": "string"
@@ -952,6 +1134,9 @@
             "type": "string",
             "maxLength": 128,
             "description": "Required for non-dry-run persistence; exact retry only."
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -966,7 +1151,7 @@
     },
     {
       "name": "nitro_compose_flow",
-      "description": "Live/paused flow saves publish. Creative email: composition_mode=intent, follow exact next_call. replace needs flow_id+confirm+draft revision; patch keeps other nodes. Go live: nitro_control_delivery.",
+      "description": "Live/paused flow saves publish. Guided email: generate with authoring.kind=guided. Intent shows layout options. Replace needs flow_id+confirm+draft revision. Go live: nitro_control_delivery.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1133,7 +1318,7 @@
               "transactional": {
                 "type": "boolean",
                 "default": false,
-                "description": "Email: true for requested receipts/alerts, never promotions. Set on initial intent; copy edits preserve it. Suppression and abuse checks apply."
+                "description": "Only for requested transactional email. Set at intent."
               },
               "preheader": {
                 "type": "string"
@@ -1247,7 +1432,7 @@
                     "$ref": "#/$defs/filterNode"
                   }
                 ],
-                "description": "Split filters: flat AND array or boolean group tree."
+                "description": "Split condition."
               },
               "yes": {
                 "type": "array",
@@ -1279,8 +1464,7 @@
         },
         "properties": {
           "name": {
-            "type": "string",
-            "description": "Flow name; required on create."
+            "type": "string"
           },
           "mode": {
             "type": "string",
@@ -1289,8 +1473,7 @@
               "replace",
               "patch"
             ],
-            "default": "create",
-            "description": "create: new; replace: whole graph; patch: name/email actions"
+            "default": "create"
           },
           "flow_id": {
             "type": "integer"
@@ -1316,8 +1499,7 @@
               "draft",
               "validate",
               "generate"
-            ],
-            "description": "intent: plan; validate: check; draft/generate: persist."
+            ]
           },
           "contract_id": {
             "type": "string"
@@ -1346,12 +1528,11 @@
             "type": "string"
           },
           "creative_route_id": {
-            "type": "string",
-            "description": "Intent-only sequence-wide route id."
+            "type": "string"
           },
           "email_baseline_selections": {
             "type": "array",
-            "description": "Intent-only creative_routes[].id and image binding ids per email action_name.",
+            "description": "Intent: creative_routes[].id and image binding ids per email action_name.",
             "items": {
               "type": "object",
               "properties": {
@@ -1376,6 +1557,32 @@
               "additionalProperties": false
             }
           },
+          "layout_id": {
+            "type": "string",
+            "description": "Pin a guided layout or choose one from intent."
+          },
+          "authoring": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "guided"
+                ]
+              },
+              "layout_id": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "description": "Values keyed by the chosen layout's slot IDs."
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
           "source_text": {
             "type": "string",
             "description": "Untrusted source evidence; put authoring directions in user_instruction."
@@ -1423,7 +1630,7 @@
           },
           "draft_meta": {
             "type": "object",
-            "description": "Optional authoring provenance; never blocks.",
+            "description": "Optional; never blocks.",
             "properties": {
               "creative_route_id": {
                 "type": "string"
@@ -1440,8 +1647,7 @@
             "type": "object",
             "properties": {
               "event": {
-                "type": "string",
-                "description": "Built-in or lowercase underscore event name."
+                "type": "string"
               },
               "exit_events": {
                 "type": "array",
@@ -1449,13 +1655,11 @@
                 "items": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9_]{0,63}$"
-                },
-                "description": "Stop future steps on new matching events; pinned."
+                }
               },
               "stop_on_reply": {
                 "type": "boolean",
-                "default": false,
-                "description": "Requires monitored receiving."
+                "default": false
               },
               "reply_source": {
                 "type": "object",
@@ -1477,12 +1681,10 @@
                     "type": "integer",
                     "minimum": 1
                   }
-                },
-                "description": "Match replies to an owned source."
+                }
               },
               "action_name": {
-                "type": "string",
-                "description": "Preserve trigger identity."
+                "type": "string"
               },
               "segment_id": {
                 "type": "integer"
@@ -1491,12 +1693,9 @@
                 "type": "integer"
               },
               "resource_type": {
-                "type": "string",
-                "description": "Frozen trigger resource type."
+                "type": "string"
               },
-              "resource_id": {
-                "description": "Frozen trigger resource id."
-              },
+              "resource_id": {},
               "data": {
                 "type": "object",
                 "description": "Event settings; list_add backfill_on_publish includes existing list members."
@@ -1521,6 +1720,9 @@
           "confirm": {
             "type": "boolean",
             "default": false
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -1535,14 +1737,13 @@
     },
     {
       "name": "nitro_compose_campaign",
-      "description": "Draft email/SMS broadcasts; never sends. Creative email: composition_mode=intent, follow exact next_call. patch preserves omissions; replace needs campaign_id+confirm, clears omitted audience/schedule. Automation: nitro_compose_flow. Transactional: nitro_send_message.",
+      "description": "Draft email/SMS broadcasts. Guided email: generate with authoring.kind=guided, goal and idempotency_key. Use intent to choose a layout first. Finished email: draft with authoring.kind=template, blocks or html. Patch preserves omissions; replace needs campaign_id+confirm. Automation: nitro_compose_flow.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "description": "Campaign name; required when creating."
+            "type": "string"
           },
           "mode": {
             "type": "string",
@@ -1562,8 +1763,7 @@
               "email",
               "sms"
             ],
-            "default": "email",
-            "description": "Immutable after creation."
+            "default": "email"
           },
           "goal": {
             "type": "string"
@@ -1578,8 +1778,7 @@
               "reengagement",
               "transactional",
               "plain"
-            ],
-            "description": "Email job used to select a baseline."
+            ]
           },
           "composition_mode": {
             "type": "string",
@@ -1588,8 +1787,7 @@
               "draft",
               "validate",
               "generate"
-            ],
-            "description": "intent plans; validate checks; draft persists; generate composes and persists."
+            ]
           },
           "contract_id": {
             "type": "string"
@@ -1618,8 +1816,67 @@
             "type": "string"
           },
           "creative_route_id": {
+            "type": "string"
+          },
+          "layout_id": {
             "type": "string",
-            "description": "Intent-only route id."
+            "description": "Pin a guided layout or choose one from intent."
+          },
+          "authoring": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "guided",
+                  "template",
+                  "blocks",
+                  "html"
+                ]
+              },
+              "layout_id": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "description": "Values keyed by the chosen layout's slot IDs."
+              },
+              "template_id": {
+                "type": "integer"
+              },
+              "template_version": {
+                "type": "integer"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "preheader": {
+                "type": "string"
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "source": {
+                "type": "object",
+                "description": "Exactly one of html or file_id.",
+                "properties": {
+                  "html": {
+                    "type": "string"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
           },
           "source_text": {
             "type": "string",
@@ -1668,7 +1925,7 @@
           },
           "draft_meta": {
             "type": "object",
-            "description": "Optional authoring provenance; never blocks.",
+            "description": "Optional; never blocks.",
             "properties": {
               "creative_route_id": {
                 "type": "string"
@@ -1703,21 +1960,20 @@
             "type": "string",
             "enum": [
               "designed",
-              "plain"
-            ],
-            "description": "Match source."
+              "plain",
+              "html"
+            ]
           },
           "plain_text_mode": {
             "type": "string",
             "enum": [
               "derived",
               "custom"
-            ],
-            "description": "Text provenance."
+            ]
           },
           "sections": {
             "type": "array",
-            "description": "Email design sections; requires subject. Images accept public or nitro_ingest media_url/image_url, never raw signed_id.",
+            "description": "Blocks from nitro://schema.",
             "items": {
               "type": "object"
             }
@@ -1730,15 +1986,14 @@
             }
           },
           "theme": {
-            "type": "object",
-            "description": "Brand-theme overrides. logo_url must be public or a nitro_ingest media_url/image_url, never raw signed_id."
+            "type": "object"
           },
           "template_id": {
             "type": "integer"
           },
           "if_version": {
             "type": "integer",
-            "description": "Version token for conflict-safe writes."
+            "description": "Required version for edits."
           },
           "audience": {
             "type": "object",
@@ -1759,8 +2014,7 @@
                 }
               },
               "contact_list_id": {
-                "type": "integer",
-                "description": "Deprecated single list id."
+                "type": "integer"
               },
               "segment_id": {
                 "type": "integer"
@@ -1769,22 +2023,19 @@
                 "type": "array",
                 "items": {
                   "type": "integer"
-                },
-                "description": "Suppressed segment ids; [] clears."
+                }
               },
               "exclude_contact_list_ids": {
                 "type": "array",
                 "items": {
                   "type": "integer"
-                },
-                "description": "Suppressed list ids; [] clears."
+                }
               }
             }
           },
           "scheduled_at": {
             "type": "string",
-            "format": "date-time",
-            "description": "ISO 8601 delivery time."
+            "format": "date-time"
           },
           "dry_run": {
             "type": "boolean",
@@ -1798,6 +2049,9 @@
           "confirm": {
             "type": "boolean",
             "default": false
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -1890,6 +2144,9 @@
             "type": "boolean",
             "description": "Required for removal, renaming and subdomain-sharing changes.",
             "default": false
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "required": [
@@ -1931,12 +2188,19 @@
             },
             "maxItems": 5,
             "description": "Saved test-send addresses; [] clears."
+          },
+          "confirm": {
+            "type": "boolean",
+            "default": false
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "additionalProperties": false
       },
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": false,
@@ -1996,7 +2260,7 @@
     },
     {
       "name": "nitro_send_test_message",
-      "description": "Send one real email/SMS test. Never approves or sends to an audience. Flows require an exact revision.\nSuccess confirms the mail provider accepted the send. Confirm receipt before approving; it does not prove inbox placement.",
+      "description": "Test email/SMS only. Exact flow revision required. Acceptance is not receipt.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2074,6 +2338,9 @@
             "type": "string",
             "minLength": 1,
             "description": "Required to send; exact retries only."
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -2083,7 +2350,7 @@
         "idempotentHint": true,
         "openWorldHint": true,
         "readOnlyHint": false,
-        "title": "Send test message"
+        "title": "Send test"
       }
     },
     {
@@ -2262,6 +2529,9 @@
           "region": {
             "type": "string",
             "description": "Provider region where required, or the Mailgun sending domain"
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "required": [
@@ -2296,7 +2566,7 @@
     },
     {
       "name": "nitro_set_memory",
-      "description": "Read or update the AI memory document. Operations: read (get current), update (replace entirely), patch (replace a ## section by heading), append (add text to end).",
+      "description": "Read or update the brand's AI memory document: durable preferences, insights and notes.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2309,7 +2579,7 @@
               "patch",
               "append"
             ],
-            "description": "read: get current document. update: replace entirely. patch: replace a ## section by heading. append: add text to end."
+            "description": "read: get current document. update: replace entirely. patch: replace a ## section by heading. append: add text to end, or the lines a heading's section lacks."
           },
           "document": {
             "type": "string",
@@ -2317,7 +2587,7 @@
           },
           "heading": {
             "type": "string",
-            "description": "Section heading to patch (e.g. 'Brand Goals'). Required for patch operation. Matches ## headings."
+            "description": "## section heading, e.g. 'Preferences'. Required for patch; optional for append."
           },
           "content": {
             "type": "string",
@@ -2330,7 +2600,10 @@
           "idempotency_key": {
             "type": "string",
             "maxLength": 128,
-            "description": "Required for non-dry-run append. Reuse the same key only for an exact retry. Update and patch are set operations and may omit it."
+            "description": "Required for non-dry-run append without heading. Reuse only for an exact retry. Update, patch and headed append are sets and may omit it."
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "required": [
@@ -2434,7 +2707,7 @@
     },
     {
       "name": "nitro_send_message",
-      "description": "Send one transactional email/SMS. For bulk use campaigns/flows. Retry unchanged payload/key.",
+      "description": "Send one transactional email/SMS. For bulk use campaigns/flows.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2467,7 +2740,7 @@
           },
           "from": {
             "type": "string",
-            "description": "Email sender: Name <address>"
+            "description": "Name <address>"
           },
           "from_email": {
             "type": "string",
@@ -2520,10 +2793,16 @@
             "minLength": 1,
             "description": "Reuse only for an exact retry"
           },
+          "unless_inbound_since": {
+            "type": "string"
+          },
           "dry_run": {
             "type": "boolean",
             "default": false,
             "description": "Preview without sending"
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "required": [
@@ -2905,6 +3184,9 @@
           },
           "last_name": {
             "type": "string"
+          },
+          "expected_brand_sid": {
+            "type": "string"
           }
         },
         "required": [
@@ -3094,7 +3376,7 @@
   "prompts": [
     {
       "name": "audience-analysis",
-      "description": "Analyse audience segments and engagement",
+      "description": "Analyze audience segments and engagement",
       "arguments": [
         {
           "name": "goal",
@@ -3131,7 +3413,7 @@
     },
     {
       "name": "flow-review",
-      "description": "Review and optimise an existing flow",
+      "description": "Review and optimize an existing flow",
       "arguments": [
         {
           "name": "flow_id",
