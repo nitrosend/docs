@@ -99,9 +99,8 @@ apply. Marking promotional email as transactional does not authorize it.
       "ready": false,
       "preparation_required": true,
       "fqdn": "acme-co.nitrosend.net",
+      "address": "acme-co@nitrosend.net",
       "apex": "nitrosend.net",
-      "local_part": "hello",
-      "local_part_editable": false,
       "fqdn_changeable": false
     },
     "billing": {
@@ -157,7 +156,7 @@ apply. Marking promotional email as transactional does not authorize it.
 activate the permanently reserved sender or connect a customer-owned domain. For
 the Nitrosend path it calls `nitro_manage_domains` with
 `operation: "prepare_brand_subdomain"` and `params: { "subdomain": "<name>" }`,
-the name it chooses for `hello@<name>.nitrosend.net`. Without a subdomain the
+the name it chooses for `<name>@nitrosend.net`. Without a subdomain the
 name derives from the company name and needs the complete Brand Kit. That
 operation materializes the local identity synchronously and selects it only
 when no sender is already selected.

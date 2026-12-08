@@ -118,7 +118,7 @@
           },
           "filters": {
             "type": "object",
-            "description": "flows status/campaign_id/trigger_event/search; campaigns status/search; templates subject; segments/lists name; contacts query/subscribed_email/subscribed_phone/list_id; events name/from/to; imports status; messages channel/status/to/idempotency_key; suppressions email/reason/source_provider/active/blocking; history source/event_type/tool/actor/correlation_id/resource_uri/from/to; products status/query; all id."
+            "description": "flows status/campaign_id/trigger_event/search; campaigns status/search; templates subject; segments/lists name; contacts query/subscribed_email/subscribed_phone/list_id/segment_id; events name/from/to; imports status; messages channel/status/to/idempotency_key; suppressions email/reason/source_provider/active/blocking; history source/event_type/tool/actor/correlation_id/resource_uri/from/to; products status/query; all id."
           },
           "page": {
             "type": "integer",
@@ -402,7 +402,7 @@
               "bulk_tag",
               "validate"
             ],
-            "description": "delete_contacts: one of list_id, segment_id, contact_ids. validate: exactly one of contact_channel_ids, contact_ids, list_id, segment_id, all_contacts: true. Its dry run quotes; pass quote_digest on execution to refuse audience or price drift. Execution needs idempotency_key, prepaid funds."
+            "description": "delete_contacts and bulk_tag: one of list_id, segment_id, contact_ids. validate: exactly one of contact_channel_ids, contact_ids, list_id, segment_id, all_contacts: true. Its dry run quotes; pass quote_digest on execution to refuse audience or price drift. Execution needs idempotency_key, prepaid funds."
           },
           "params": {
             "type": "object",
@@ -2119,15 +2119,11 @@
               },
               "subdomain": {
                 "type": "string",
-                "description": "Sender name; needs no Brand Kit."
+                "description": "Sender name: the brand sends as <name>@nitrosend.net. Needs no Brand Kit."
               },
               "expected_fqdn": {
                 "type": "string",
                 "description": "Current brand_subdomain.fqdn, required for rename_brand_subdomain."
-              },
-              "local_part": {
-                "type": "string",
-                "description": "Optional From local part."
               },
               "apex": {
                 "type": "string",
