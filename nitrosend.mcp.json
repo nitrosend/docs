@@ -2119,7 +2119,7 @@
               },
               "subdomain": {
                 "type": "string",
-                "description": "Sender name: the brand sends as <name>@nitrosend.net. Needs no Brand Kit."
+                "description": "Hosted sender name for prepare and rename, giving <name>@nitrosend.net; needs no Brand Kit. For share_subdomain, the label to share under domain_id."
               },
               "expected_fqdn": {
                 "type": "string",
