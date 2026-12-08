@@ -96,6 +96,7 @@ HEADERS = {
 # Send an email
 response = requests.post(f"{BASE_URL}/messages", headers=HEADERS, json={
     "channel": "email",
+    "idempotency_key": "hello-python-user-123",
     "to": "user@example.com",
     "subject": "Hello from Python",
     "html": "<h1>Hi!</h1>",
@@ -124,6 +125,7 @@ const response = await fetch(`${BASE_URL}/messages`, {
   headers,
   body: JSON.stringify({
     channel: "email",
+    idempotency_key: "hello-node-user-123",
     to: "user@example.com",
     subject: "Hello from Node.js",
     html: "<h1>Hi!</h1>",
@@ -166,6 +168,7 @@ end
 # Send an email
 result = nitrosend_request(:post, "/messages", {
   channel: "email",
+  idempotency_key: "hello-ruby-user-123",
   to: "user@example.com",
   subject: "Hello from Ruby",
   html: "<h1>Hi!</h1>",
@@ -283,8 +286,8 @@ remaining delivery checks. A refusal already known before acceptance can return
 `422`; one found after the send was accepted shows as a failed message with
 `failure_code`, `failure_reason` and, where available, `failure_how_to_fix`. If
 the request itself returns `503 delivery_evidence_pending`, wait until its
-`retry_at` (also sent as the `Retry-After` header), then retry the same payload
-with the same idempotency key.
+`retry_at` (or for the `Retry-After` delay in seconds), then retry the same
+payload with the same idempotency key.
 
 Ordinary HTML author comments do not count as personalization placeholders.
 Visible content, including Outlook conditional content, still needs valid,
@@ -342,7 +345,7 @@ events alone.
 ## Delivery capacity
 
 `GET /v1/my/delivery/status` returns the current Brand's read-only delivery
-projection: the account's fixed plan/standing allowance, plus pacing and a
+projection: the account's rolling 24-hour limit for its sender standing, plus pacing and a
 bounded public reason/remediation. This endpoint never
 authorizes or reserves a send. The actual send still passes through the single
 delivery authority, so clients must not calculate headroom from a plan name.
@@ -510,10 +513,13 @@ Errors return JSON with a consistent structure:
 |-------------|---------|
 | `200` | Success |
 | `201` | Created |
+| `400` | Bad request, including a send with no idempotency key |
 | `401` | Invalid or missing API key |
 | `404` | Resource not found |
+| `409` | Idempotency key reused with a different payload |
 | `422` | Validation error |
 | `429` | Rate limited |
+| `503` | Not accepted yet; retry at `retry_at` (or after the `Retry-After` delay) with the same idempotency key |
 
 ## OpenAPI spec
 
