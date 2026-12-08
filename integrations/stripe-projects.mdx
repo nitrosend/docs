@@ -93,6 +93,8 @@ flow triggers. See [Stripe](/integrations/stripe).
 
 ## Dashboard
 
-`stripe projects open nitrosend` prints a one-time sign-in link to the
-dashboard for this account. The link expires after five minutes and works
-once.
+`stripe projects open nitrosend` prints a dashboard link that expires after
+five minutes and works once. If Stripe verifies your email and it matches a
+Nitrosend user with direct access to the linked account, the dashboard opens with
+that user's permissions. Otherwise, sign in to Nitrosend when the dashboard
+opens.

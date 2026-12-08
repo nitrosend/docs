@@ -6,9 +6,9 @@ description: Bring Stripe customers, subscriptions and payments into Nitrosend f
 # Stripe
 
 <Warning>
-  Stripe can't be connected to Nitrosend yet. The rest of this page describes the integration once it is available.
+  Stripe account sync is in limited testing. If your brand has access, follow the connection steps below.
 
-  Until then, you can still start flows from Stripe events. For a completed Stripe Checkout (`checkout.session.completed`), have your Stripe webhook handler (or any tool that can make an authenticated API request) send a `checkout` event to the [Events API](/integrations/events-api), with the customer's email and the Stripe event ID as the idempotency key. Flows on the **Checkout** trigger then start for that contact.
+  To start flows before your brand has access, have your Stripe webhook handler send a `checkout` event to the [Events API](/integrations/events-api) when it receives `checkout.session.completed`. Pass the customer's email and use the Stripe event ID as the idempotency key. Flows on the **Checkout** trigger then start for that contact.
 
   An event for an email Nitrosend hasn't seen creates a subscribed contact (unless the address is on your suppression list), and buying isn't consent to marketing. So look the email up first with `GET /v1/my/contacts?search=` and match it exactly. Only when there's no contact, create one with `POST /v1/my/contacts` and `opt_in: false`, then send the event. Never send `opt_in: false` for an existing contact: it unsubscribes that email address.
 </Warning>
@@ -23,7 +23,7 @@ The Stripe connector imports:
 
 - Stripe customers as Nitrosend contacts (email and phone where present)
 - Subscription facts on the contact: plan, status, MRR, renewal date, trial end, cancellation flag
-- Paid invoices and refunds as orders, so revenue and lifetime value are counted once
+- Paid invoices, paid one-time Checkout purchases and refunds, with each purchase counted once in revenue and lifetime value
 - Stripe source metadata on the contact
 
 Customers are imported as contacts only. Use [segments](/concepts/segments) to build audiences from subscription status, plan, MRR and payment activity.
@@ -49,20 +49,18 @@ Every trigger carries `event.source`, `event.stripe_event_id`, `event.stripe_eve
 
 ## Connect Stripe
 
-Connecting opens when the integration is available; until then, use the [Events API](/integrations/events-api) as described at the top of this page.
-
 From Nitrosend:
 
 1. Go to **Integrations** in Nitrosend.
 2. Choose **Stripe**.
 3. Click **Connect** and approve the Nitrosend app on the Stripe account you want to import.
-4. Return to Nitrosend and run **Sync customers**.
+4. Return to Nitrosend. The initial sync starts in the background.
 
-From the Stripe App Marketplace, once the listing is public:
+From the Stripe App Marketplace, once the customer connector is available:
 
-1. Install Nitrosend from the listing.
-2. If the account email is new to Nitrosend, an account is created for you and you land in the dashboard signed in. If this Stripe account is already connected to a Nitrosend account, you land in that account.
-3. If your email already has a Nitrosend account that is not yet connected to this Stripe account, sign in and connect Stripe from **Integrations**.
+1. Open Nitrosend from the listing and sign in to your Nitrosend account.
+2. Select the brand that should receive the Stripe data. You need administrator access for that account.
+3. Open **Integrations → Stripe → Connect**. Choose the Stripe account with the customers and payment history you want to import, then approve the connection.
 
 The app asks for read access to customers, subscriptions, invoices, charges, refunds, checkout sessions and events. Nitrosend never stores an API key you paste; the app token is refreshed on your behalf and only ever reads.
 
@@ -70,7 +68,7 @@ The sync runs in the background. The sync progress tray keeps you updated anywhe
 
 ## Test mode
 
-Choose the test-mode install link to connect a Stripe test environment. A test connection is kept apart from a live one, so both can exist for the same Stripe account without mixing customers or revenue.
+Test access is limited to designated brands. Select your test brand in Nitrosend, then open **Integrations → Stripe → Connect** and choose your test Stripe account. Use a separate brand for live data.
 
 ## Disconnect and reconnect
 
