@@ -14,6 +14,16 @@
       "source": "/api-reference",
       "destination": "/api",
       "permanent": true
+    },
+    {
+      "source": "/integrations/github-copilot",
+      "destination": "/integrations/vscode",
+      "permanent": true
+    },
+    {
+      "source": "/integrations/copilot",
+      "destination": "/integrations/vscode",
+      "permanent": false
     }
   ]
 }
