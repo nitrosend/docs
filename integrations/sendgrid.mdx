@@ -9,10 +9,10 @@ Use your SendGrid account as the sending provider for Nitrosend campaigns, flows
 
 ## What you need
 
-- A SendGrid API key. Use a **Full Access** key, or a restricted key with **Mail Send**, **Sender Authentication**, and **Inbound Parse** permissions — Nitrosend uses SendGrid's domain authentication and Inbound Parse APIs when you add a sending domain.
+- A SendGrid API key with **Full Access**. Nitrosend uses SendGrid's domain authentication and Inbound Parse APIs when you add a sending domain, and sets up a signed Event Webhook so delivered, bounce, and spam report events come back to Nitrosend.
 
 <Info>
-  A Mail Send-only key passes the connection test (Nitrosend validates keys against SendGrid's scopes endpoint), but it cannot complete sending-domain setup.
+  A restricted key can pass the connection test (Nitrosend validates keys against SendGrid's scopes endpoint) and still fail the rest of the setup. Without **Sender Authentication** and **Inbound Parse** it cannot set up your sending domain. Without access to the Event Webhook, email still sends but Nitrosend gets no delivery, bounce, or spam report results.
 </Info>
 
 ## Connect from the dashboard
@@ -47,4 +47,5 @@ After connecting, add your sending domain from **Domains** (or `nitro_manage_dom
 
 - **"SendGrid API key is invalid"** — the key was rejected by SendGrid. Generate a new key from Settings → API Keys in SendGrid.
 - **Domain setup fails after connecting** — your key is missing the Sender Authentication or Inbound Parse permission. Use a Full Access key or add those scopes.
+- **Emails send but show no delivered or bounce results** — usually your key can't manage SendGrid's Event Webhook. In SendGrid, go to Settings → API Keys, edit the key and give it Full Access, then run **Test connection** from the integration's page in Nitrosend.
 - **Rotated your key?** Re-entering credentials resets this integration's verified domains to pending — re-verify them from **Domains**.
