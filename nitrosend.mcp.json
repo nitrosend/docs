@@ -384,7 +384,7 @@
     },
     {
       "name": "nitro_manage_audience",
-      "description": "Contacts, subscriptions, lists, events, segments, tags and prepaid email validation. Custom fields: attributes.data. Bulk adds and unsubscribes: nitro_import_contacts.",
+      "description": "Contacts, subscriptions, lists, events, segments, tags and email validation. Custom fields: attributes.data. Bulk adds/unsubscribes: nitro_import_contacts.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -406,7 +406,7 @@
           },
           "params": {
             "type": "object",
-            "description": "manage_list action: create (name[, contact_ids|emails]), rename (list_id, name), delete (list_id), add_contacts|remove_contacts (list_id, contact_ids|emails). bulk_tag tag_action: add|remove|set (default add). set_subscription opt_out: true unsubscribes; suppress: true stops all email incl. transactional, false lifts it."
+            "description": "manage_list action: create (name[,Y]), rename (list_id, name), delete (list_id), add_contacts (list_id, Y|segment_id|tag), remove_contacts (list_id, Y); Y: contact_ids|emails. bulk_tag tag_action: add|remove|set (default add). set_subscription opt_out: true unsubscribes; opt_in: true cannot undo an opt-out or suppression (opt_in_held says why); suppress: true stops all email incl. transactional, false lifts a manual block."
           },
           "dry_run": {
             "type": "boolean",
@@ -441,7 +441,7 @@
     },
     {
       "name": "nitro_define_segment",
-      "description": "Preview or persist a filtered contact segment. preview_only defaults true; set false and provide name to save.",
+      "description": "Preview or persist a filtered contact segment. preview_only defaults true; set false and provide name to save. contact_received_campaign, contact_opened_campaign and contact_clicked_campaign take an email campaign id and read its counted results; opened or clicked not_eq means was sent it and didn't.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -453,7 +453,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Filter name from the supplied filter schema"
+                    "description": "Filter name from the filter schema"
                   },
                   "predicate": {
                     "type": "string",
@@ -478,8 +478,7 @@
                       "not_in",
                       "within_days",
                       "not_within_days"
-                    ],
-                    "description": "Ransack predicate or special predicate (within_days, not_within_days)"
+                    ]
                   },
                   "value": {
                     "description": "Scalar or array; pass true for unary predicates."
@@ -502,7 +501,7 @@
                   },
                   "event": {
                     "type": "string",
-                    "description": "Event name, e.g. first_send or project_created"
+                    "description": "Event name, e.g. first_send"
                   },
                   "predicate": {
                     "type": "string",
@@ -519,12 +518,23 @@
                   },
                   "within_days": {
                     "type": "integer",
-                    "description": "Optional rolling recency window"
+                    "description": "Rolling recency window"
                   },
                   "since": {
                     "type": "string",
                     "format": "date-time",
-                    "description": "Optional absolute recency cutoff"
+                    "description": "Absolute recency cutoff"
+                  },
+                  "where": {
+                    "type": "array",
+                    "description": "Same event: amount or data path",
+                    "items": {
+                      "required": [
+                        "property",
+                        "predicate",
+                        "value"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -643,7 +653,7 @@
                 },
                 "opt_in": {
                   "type": "boolean",
-                  "description": "true/false subscribes/unsubscribes new/existing channels written."
+                  "description": "true/false subscribes/unsubscribes the channels written; an opt-out or suppression holds, with a warning."
                 }
               }
             }
@@ -1163,7 +1173,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Filter name from the supplied filter schema"
+                    "description": "Filter name from the filter schema"
                   },
                   "predicate": {
                     "type": "string",
@@ -1188,8 +1198,7 @@
                       "not_in",
                       "within_days",
                       "not_within_days"
-                    ],
-                    "description": "Ransack predicate or special predicate (within_days, not_within_days)"
+                    ]
                   },
                   "value": {
                     "description": "Scalar or array; pass true for unary predicates."
@@ -1212,7 +1221,7 @@
                   },
                   "event": {
                     "type": "string",
-                    "description": "Event name, e.g. first_send or project_created"
+                    "description": "Event name, e.g. first_send"
                   },
                   "predicate": {
                     "type": "string",
@@ -1229,12 +1238,23 @@
                   },
                   "within_days": {
                     "type": "integer",
-                    "description": "Optional rolling recency window"
+                    "description": "Rolling recency window"
                   },
                   "since": {
                     "type": "string",
                     "format": "date-time",
-                    "description": "Optional absolute recency cutoff"
+                    "description": "Absolute recency cutoff"
+                  },
+                  "where": {
+                    "type": "array",
+                    "description": "Same event: amount or data path",
+                    "items": {
+                      "required": [
+                        "property",
+                        "predicate",
+                        "value"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -1305,8 +1325,13 @@
                 "type": "string",
                 "enum": [
                   "designed",
-                  "plain"
+                  "plain",
+                  "html"
                 ]
+              },
+              "template_id": {
+                "type": "integer",
+                "description": "Copy a saved template, e.g. HTML from nitro_manage_template."
               },
               "plain_text_mode": {
                 "type": "string",
@@ -1698,7 +1723,7 @@
               "resource_id": {},
               "data": {
                 "type": "object",
-                "description": "Event settings; list_add backfill_on_publish includes existing list members."
+                "description": "Event settings; list_add backfill_on_publish includes existing list members. A custom event's event_fields [{path: 'event.<key>', type: string|number|boolean}] lists the payload fields its splits may test."
               }
             }
           },
@@ -2066,7 +2091,7 @@
     },
     {
       "name": "nitro_manage_domains",
-      "description": "Manage the brand’s Nitrosend sender and custom sending domains. Receiving MX requires forward-all.",
+      "description": "Manage the brand’s Nitrosend sender, its custom sending domains, and inboxes on them.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2078,6 +2103,7 @@
               "select_brand_subdomain",
               "rename_brand_subdomain",
               "add",
+              "add_inbox",
               "verify",
               "list",
               "remove",
@@ -2085,7 +2111,7 @@
               "share_subdomain",
               "revoke_shared_subdomain"
             ],
-            "description": "Prepare/select a hosted sender or manage customer domains.\nRename keeps old addresses receiving. Show a paired removal's effect before unpair."
+            "description": "Prepare/select a hosted sender or manage customer domains.\nadd_inbox gives a verified domain an inbox; its MX is added by hand or through one_click, and DNS finishes it.\nRename keeps old addresses receiving. Show a paired removal's effect before unpair."
           },
           "params": {
             "type": "object",
@@ -2111,7 +2137,11 @@
               },
               "domain_name": {
                 "type": "string",
-                "description": "Customer sending domain for add, verify, or remove."
+                "description": "Customer sending domain for add, add_inbox, verify, or remove."
+              },
+              "local_part": {
+                "type": "string",
+                "description": "Inbox name for add_inbox, giving <local_part>@<domain_name>."
               },
               "author_domain": {
                 "type": "string",
@@ -2446,7 +2476,7 @@
     },
     {
       "name": "nitro_get_insights",
-      "description": "Get email analytics with trends, benchmarks, and recommendations.",
+      "description": "Get email analytics with trends, benchmarks, and recommendations. Account scope also includes recorded commerce for the selected brand.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",

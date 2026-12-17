@@ -22,7 +22,7 @@ Flows support multiple step types that can be chained together:
 - **Wait** — pause for a duration, optionally continuing at a chosen local time
 - **Condition** — branch the flow based on contact data or behavior
 - **Emit event** — record the next business event
-- **Subscribe / Unsubscribe** — change the selected contact channel's subscription
+- **Subscribe / Unsubscribe** — change the selected contact channel's subscription. Subscribe never brings back someone who unsubscribed or whose address is blocked
 - **Categorize reply** — describe 2–6 categories and give each its own path. Other catches replies that don't fit. Each execution uses one AI action; receiving a reply or stopping a flow uses none.
 - **Reply to email** — send a reply you've written in the same conversation. The recipient, subject and sender come from the thread. Reply all, Cc and Bcc use the same controls as Inbox. Every recipient counts toward credits and allowance.
 
