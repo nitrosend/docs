@@ -9,10 +9,14 @@ Use your Mailgun account as the sending provider for Nitrosend campaigns, flows,
 
 ## What you need
 
-- Your Mailgun **API key** (private API key from the Mailgun dashboard).
+- Your Mailgun **API key**: the private API key from the Mailgun dashboard, which has full access to your account.
 - Your Mailgun **sending domain** (the domain you send from in Mailgun, e.g. `mail.yourdomain.com`).
 
-Nitrosend connects to Mailgun's US API endpoint and validates the key by listing your Mailgun domains when it tests the connection.
+Nitrosend connects to Mailgun's US API endpoint and validates the key by listing your Mailgun domains when it tests the connection. It also reads your account's webhook signing key and adds delivered, failed, and complained webhooks to your sending domain, so delivery results come back to Nitrosend.
+
+<Info>
+  A key with a narrower role can pass the connection test but fail to read the webhook signing key. Email still sends, but Nitrosend gets no delivery, bounce, or complaint results. Mailgun doesn't let you change a key's role after it's created, so switch to the private API key instead.
+</Info>
 
 <Warning>
   EU-hosted Mailgun accounts are not currently supported — connections use Mailgun's US endpoint.
@@ -54,4 +58,5 @@ After connecting, add your sending domain from **Domains** (or `nitro_manage_dom
 ## Troubleshooting
 
 - **Connection test fails** — confirm you're using the private API key, that the key's account can list domains, and that your Mailgun account is US-hosted.
+- **Emails send but show no delivered or bounce results** — usually your key can't read the webhook signing key: enter the private API key on the integration's page. Mailgun also allows only three webhook URLs per event type on a domain. If your sending domain's delivered, permanent failure, temporary failure, or complaint webhook already has three, remove one you no longer use, then run **Test connection**.
 - **Rotated your key?** Re-entering credentials resets this integration's verified domains to pending — re-verify them from **Domains**.

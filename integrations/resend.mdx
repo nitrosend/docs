@@ -9,7 +9,7 @@ Use your Resend account as the sending provider for Nitrosend campaigns, flows, 
 
 ## What you need
 
-- A Resend API key (from the Resend dashboard → API Keys). The key needs permission to read domains and send email — Nitrosend validates it against Resend's domains endpoint when testing the connection.
+- A Resend API key with **Full access** (from the Resend dashboard → API Keys). Nitrosend validates it against Resend's domains endpoint when testing the connection, and adds a webhook so delivered, bounced, and complained events come back to Nitrosend. A **Sending access** key can do neither.
 
 ## Connect from the dashboard
 

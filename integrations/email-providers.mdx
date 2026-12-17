@@ -53,6 +53,12 @@ Each BYO provider issues its own DNS records for domain authentication. Add and 
   Changing or rotating a provider's credentials resets that integration's verified sending domains to pending. You'll need to re-verify them before sending resumes on those domains.
 </Warning>
 
+## Delivery results
+
+Nitrosend needs your provider to report what happened to each email. When you connect SendGrid, Postmark, Resend, or Mailgun, Nitrosend adds a webhook to your provider account for delivered, bounce, and complaint events, and checks it again each time you run **Test connection**. Amazon SES uses an SNS topic instead (see [Amazon SES](/integrations/ses)).
+
+These results fill in your delivery stats, and they're how Nitrosend suppresses hard-bounced and complaining addresses. If your key can send email but can't manage webhooks, mail still goes out but no results come back, and the integration still shows as connected. The [SendGrid](/integrations/sendgrid), [Mailgun](/integrations/mailgun), and [Resend](/integrations/resend) pages list the permissions their keys need.
+
 ## Which provider?
 
 If you don't have an existing provider relationship, you don't need one. Each
