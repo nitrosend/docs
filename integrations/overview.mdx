@@ -13,7 +13,7 @@ Nitrosend is designed to be controlled by AI. Instead of clicking through dashbo
 
 ## MCP: The Fastest Way to Connect
 
-**MCP (Model Context Protocol)** is an open standard that lets AI assistants connect directly to external tools. Nitrosend has a native MCP server, which means Claude, ChatGPT, Cursor, Codex, Gemini CLI, Antigravity, VS Code, Windsurf, Zed, v0, and other MCP-compatible clients can access your full email marketing platform with zero middleware.
+**MCP (Model Context Protocol)** is an open standard that lets AI assistants connect directly to external tools. Nitrosend has a native MCP server, which means Claude, ChatGPT, Cursor, Codex, Gemini, Antigravity, GitHub Copilot, Microsoft Copilot Studio, Windsurf, Zed, v0 and other MCP-compatible clients can access your full email marketing platform with zero middleware.
 
 ### What MCP gives your AI
 
@@ -28,9 +28,9 @@ When you connect via MCP, your AI assistant gets:
 
 | | MCP | REST API |
 |---|---|---|
-| **Best for** | Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Code, Windsurf, Zed, v0 | Custom apps, Zapier, n8n, Make, server-side integrations |
-| **Setup** | 1 click, 1 command, or a short JSON config + OAuth sign-in | API key + define function calls or curl |
-| **AI context** | Full — Brand Kit, schema, guide, account state | You provide context manually |
+| **Best for** | Claude, ChatGPT, Cursor, Codex, Gemini, Antigravity, GitHub Copilot, Copilot Studio, Windsurf, Zed, v0 | Custom apps, Zapier, n8n, Make, server-side integrations |
+| **Setup** | 1 click, 1 command, or a short JSON config + OAuth sign-in (an API key in Copilot Studio) | API key + define function calls or curl |
+| **AI context** | Full: Brand Kit, schema, guide, account state | You provide context manually |
 | **Tools** | Purpose-built tools with validation | Raw HTTP endpoints |
 | **Coding required** | No | Minimal to moderate |
 
@@ -83,14 +83,17 @@ Cursor, or similar clients; the CLI is a separate terminal/CI surface.
   <Card title="OpenAI Codex CLI" icon="command-line" href="/integrations/codex">
     Connect Codex CLI with `codex mcp add` and OAuth login.
   </Card>
-  <Card title="Gemini CLI" icon="sparkles" href="/integrations/gemini">
-    Add Nitrosend to Gemini CLI in one command.
+  <Card title="Google Gemini" icon="sparkles" href="/integrations/gemini">
+    Connect the Gemini app as a custom app, or Gemini CLI with one command.
   </Card>
   <Card title="Google Antigravity" icon="rocket-launch" href="/integrations/antigravity">
     Install the Nitrosend plugin with `agy plugin install`, or add the MCP server with `serverUrl`.
   </Card>
-  <Card title="VS Code" icon="code-bracket-square" href="/integrations/vscode">
-    Use Nitrosend from GitHub Copilot via VS Code's MCP support.
+  <Card title="GitHub Copilot" icon="code-bracket-square" href="/integrations/vscode">
+    Install the Nitrosend plugin from awesome-copilot in VS Code or Copilot CLI.
+  </Card>
+  <Card title="Microsoft Copilot" icon="building-office" href="/integrations/microsoft-copilot">
+    Add Nitrosend as an MCP tool in Copilot Studio and deploy it to Microsoft 365 Copilot.
   </Card>
   <Card title="Windsurf" icon="bolt" href="/integrations/windsurf">
     Connect Cascade directly to Nitrosend over remote HTTP MCP.
@@ -105,7 +108,7 @@ Cursor, or similar clients; the CLI is a separate terminal/CI surface.
 
 ### Agent skills
 
-The Nitrosend skills guide your agent through setup, composing, campaigns, transactional email, flows, imports and analytics. Add them to Claude Code, Codex, Cursor, Gemini CLI and other agents that read Agent Skills:
+The Nitrosend skills guide your agent through setup, composing, campaigns, transactional email, flows, imports and analytics. Add them to Claude Code, Codex, Cursor, Antigravity, Gemini CLI and other agents that read Agent Skills:
 
 ```bash
 npx skills add nitrosend/claude
