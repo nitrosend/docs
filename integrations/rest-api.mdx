@@ -469,18 +469,99 @@ See the full [API Reference](/api/) for detailed request/response schemas.
 
 ## Bulk imports
 
-Use `POST /v1/my/imports` with `multipart/form-data` to upload a CSV. The
-response includes an import `id`; poll `GET /v1/my/imports/{id}` for status,
-row counts, and row-level errors. For contact imports, pass `options` with
-`list_ids` so imported contacts are assigned to the target list:
+To import a CSV, reserve an upload, send the file to storage, then create the
+import with the returned `signed_id`. Sending a file directly to
+`POST /v1/my/imports` returns `400 multipart_not_supported`.
 
-```bash
-curl -X POST https://api.nitrosend.com/v1/my/imports \
-  -H "Authorization: Bearer $NITROSEND_API_KEY" \
-  -F "file=@contacts.csv" \
-  -F "resource=contacts" \
-  -F 'options={"list_ids":[88]}'
+This Python example uses `requests` and a `contacts.csv` with an `Email` header.
+Set `NITROSEND_API_KEY` for the destination brand. Replace `88` with a list ID
+from that brand, or omit `list_ids` to skip list assignment. This creates a
+real import.
+
+```python
+import base64
+import hashlib
+import os
+from pathlib import Path
+
+import requests
+
+api = "https://api.nitrosend.com"
+auth = {"Authorization": "Bearer " + os.environ["NITROSEND_API_KEY"]}
+file = Path("contacts.csv")
+csv = file.read_bytes()
+checksum = base64.b64encode(hashlib.md5(csv, usedforsecurity=False).digest()).decode()
+
+# Reserve the exact bytes you will upload.
+reservation = requests.post(
+    f"{api}/v1/direct_uploads", headers=auth, timeout=30,
+    json={
+        "purpose": "import",
+        "blob": {
+            "filename": file.name,
+            "byte_size": len(csv),
+            "checksum": checksum,
+            "content_type": "text/csv",
+        },
+    },
+)
+reservation.raise_for_status()
+blob = reservation.json()
+
+# Use only the returned storage headers. Keep the signed URL private.
+upload = blob["direct_upload"]
+stored = requests.put(
+    upload["url"], headers=upload["headers"], data=csv,
+    timeout=120, allow_redirects=False,
+)
+if not 200 <= stored.status_code < 300:
+    raise RuntimeError(f"CSV upload failed (HTTP {stored.status_code})")
+
+created = requests.post(
+    f"{api}/v1/my/imports", headers=auth, timeout=30,
+    json={
+        "signed_id": blob["signed_id"],
+        "resource": "contacts",
+        "columns": {"email": "Email"},
+        "options": {"list_ids": [88], "start_flows": False},
+    },
+)
+created.raise_for_status()
+import_id = created.json()["id"]
+print("Import ID", import_id)
+
+# Repeat only this GET to check progress.
+progress = requests.get(f"{api}/v1/my/imports/{import_id}", headers=auth, timeout=30)
+progress.raise_for_status()
+result = progress.json()
+print(result["status"], result["success_rows"], result["failed_rows"])
 ```
+
+`columns` maps each Nitrosend field to a CSV header. The checksum is the
+Base64-encoded MD5 digest of the original file bytes. Keep the upload URL and
+`signed_id` private. Send your API key only to Nitrosend.
+
+### Importing opt-outs or blocked addresses
+
+Use a separate CSV for each action. Set `options.email_action` for the entire
+file and leave `start_flows` false. Omit `email_action` for a regular import.
+
+| Value | Effect |
+| --- | --- |
+| `unsubscribe` | Opt the addresses out of marketing email. This alone does not block transactional mail. |
+| `block` | Stop all email from this brand to the addresses, including transactional messages. Other brands are unaffected. |
+
+For example, to import a list of marketing opt-outs, replace the `options`
+line in the example with `"options": {"email_action": "unsubscribe", "start_flows": False},`.
+An unsubscribe or block import rejects `start_flows: true`.
+
+### Checking the result
+
+Save the import ID. A `201` means the import was created. Check
+`GET /v1/my/imports/{id}` for its status. While it is pending or processing,
+wait a few seconds between checks. At `complete`, inspect `failed_rows`,
+`import_errors` and `email_rows` for the actual results. If the status is
+`failed`, `canceled` or `contact_us`, stop polling and inspect the response.
 
 ## Pagination
 
