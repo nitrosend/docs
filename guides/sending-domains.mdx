@@ -42,10 +42,9 @@ Small bursts are allowed, and individual flow and transactional messages go
 ahead of campaigns. Queued mail continues automatically, and this pacing is
 separate from your daily sending limit. When you send from a shared
 `nitrosend.net` address, the standard limit is 2,000 billable recipients per
-account in a rolling 24 hours, or the lower Probation limit. Each distinct To, CC
-or BCC recipient counts on campaign, flow and transactional emails. Test sends
-are excluded. If Nitrosend has approved a temporary allowance for your account,
-that allowance applies.
+account in a rolling 24 hours. Each distinct To, CC or BCC recipient counts on
+campaign, flow and transactional emails. Test sends are excluded. An approved
+temporary allowance takes precedence.
 
 Marketing email from a shared `nitrosend.net` address goes only to contacts who
 opened or clicked one of your emails in the last 90 days, and to new contacts for
@@ -55,10 +54,10 @@ together, so mail to people who stopped reading it would send everyone's mail to
 spam. Transactional email is not affected, and email from your own domain goes
 to every subscribed contact.
 
-For sustained campaign volume, connect your own sending subdomain. It does
-not use the shared-domain rate pool; your daily sending limit and other provider
-and safety limits still apply. Upgrading alone does not remove shared-domain pacing
-or raise the shared-domain limit.
+For sustained campaign volume, connect your own sending subdomain and select
+it as your From address. It has no Nitrosend daily recipient cap. Your monthly
+allowance, provider limits and safety checks still apply. Upgrading alone does
+not remove shared-domain pacing or raise the shared-domain limit.
 
 ## Change your Nitrosend address
 
@@ -207,19 +206,19 @@ email accounts and any reply Inbox chosen in their **Sending** tab.
 
 ## How sending capacity grows
 
-Your sender standing sets your daily sending limit, the same on every plan:
-accounts in Probation can send to 500 recipients per rolling 24 hours, and
-Standard and Trusted accounts have no daily limit. Your plan sets monthly
-included emails, not delivery speed, so upgrading does not change the limit.
+Email from a shared `nitrosend.net` address is limited to 2,000 recipients per
+account per rolling 24 hours on every plan. Email from your own verified sending
+domain has no Nitrosend daily recipient cap. Your plan sets monthly included
+emails. Sender standing affects review requirements and pacing.
 Standing ranks attributable delivery history, positive current list
 verification, domain strength and account signals together. Strong evidence can
-earn a higher standing on day one; payment alone cannot. Monthly allowances,
-sender pacing and the shared `nitrosend.net` daily limit still apply.
+earn a higher standing on day one.
 
 When an account in Probation starts bulk sending, the campaign may show
-**Checking your first batch**. Nitrosend sends an initial group and briefly
-pauses before continuing automatically, provided no other sending restriction
-applies. You can leave the campaign running.
+**Checking your first batch**. Campaigns and bulk flows share a limit of 100
+recipients across the account in the first two minutes. This gives Nitrosend
+time to catch early bounces and complaints. Leave the campaign running. The
+rest continues automatically unless another restriction applies.
 
 Each effective sending identity still owns its own delivery and reputation
 history. History is not copied between domains, and changing sender context
@@ -227,7 +226,7 @@ does not copy its first-send content clearance. Probation continues to require
 review of each changed content identity; higher standing does not bypass sender
 authentication, suppression or safety checks.
 
-The account's fixed plan/standing allowance, provider limits, and delivery
+The monthly allowance, hosted sender limits, provider limits and delivery
 pacing are separate inputs to one admission decision. The API, MCP status, and
 review responses report the binding result; clients should not calculate a
 private limit from plan names.

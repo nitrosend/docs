@@ -13,7 +13,7 @@ function checkDirectory(directory) {
     const path = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, directory);
     if (entry.isDirectory()) checkDirectory(path);
     else if (/\.mdx?$/.test(entry.name) &&
-        /\b(?:8,000 free emails|8,000 emails (?:up front|to start)|Pro and (?:above|up))\b/i.test(readFileSync(path, "utf8"))) {
+        /\b(?:8,000 free emails|8,000 emails (?:up front|to start)|Pro and (?:above|up)|lower\s+Probation\s+limit|500\s+recipients\s+per\s+rolling\s+24\s+hours)\b/i.test(readFileSync(path, "utf8"))) {
       throw new Error(`${path.pathname}: retired pricing claim; use current pricing`);
     }
   }
