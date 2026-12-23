@@ -59,29 +59,45 @@ Any tag string you use with a contact — via the REST API, the MCP tool, or the
 
 ### Via the REST API
 
-Set the full list of tags on a contact by writing to `data.tags`. You can do this at creation time in the `POST /v1/my/contacts` body, or on an existing contact with `PATCH`:
+On an existing contact, send the tags you want to keep in `data.tags` with
+`PATCH /v1/my/contacts/{id}`. The array replaces the current tag list.
+For example, if contact 42 has `vip` and `beta`, this request keeps `vip`,
+removes `beta` and adds `newsletter`. Other custom fields stay intact.
 
 ```bash
 curl -X PATCH https://api.nitrosend.com/v1/my/contacts/42 \
-  -H "Authorization: Bearer nskey_live_..." \
+  -H "Authorization: Bearer $NITROSEND_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "data": { "tags": ["vip", "newsletter"] }
-  }'
+  -d '{"data":{"tags":["vip","newsletter"]}}'
 ```
+
+- To clear all tags, send `{"data":{"tags":[]}}`.
+- To leave tags unchanged, omit `tags`.
+- To change just one tag, read the latest tags with `GET /v1/my/contacts/{id}`,
+  edit the array and send only `data.tags`. Another edit between those requests
+  can be overwritten. For an add or remove operation, use `bulk_tag` below.
+
+When `POST /v1/my/contacts` matches an existing contact, it combines incoming
+tags with the stored tags and removes duplicates.
 
 Filter contacts by a single tag with the `tag` query parameter:
 
 ```bash
-curl -H "Authorization: Bearer nskey_live_..." \
+curl -H "Authorization: Bearer $NITROSEND_API_KEY" \
   "https://api.nitrosend.com/v1/my/contacts?tag=vip"
 ```
 
-<Warning>
-  PATCHing the `data` field **replaces the entire `data` object**, not just the keys you send. If the contact has other custom fields (e.g. `data.plan`, `data.apollo`), sending `{ "data": { "tags": [...] } }` will wipe them.
+<Info>
+  **Updating other custom fields**
 
-  To add or remove tags safely via REST, `GET /v1/my/contacts/{id}` first, merge your changes into the existing `data` hash, then `PATCH` the full merged object back. For add/remove semantics across many contacts in one call — without the read-modify-write dance — use the MCP tool below.
-</Warning>
+  Send only the top-level keys you want to change in `data`. Omitted keys,
+  `null` and empty strings preserve existing values. Reserved enrichment fields
+  such as `apollo` are protected.
+
+  The merge is shallow. If `data.preferences` contains both `city` and `locale`,
+  sending `{"data":{"preferences":{"locale":"de"}}}` replaces the entire
+  `preferences` value, dropping `city`. Include both keys to keep both.
+</Info>
 
 ### Via the MCP tool (agents)
 
