@@ -195,7 +195,7 @@ Ask your agent: "Using Nitrosend, delete the contacts in my [list name] list. Te
 ```
 
 ### How do I export all my contacts as a CSV?
-Ask your agent to create a contacts export containing names, subscription status, list membership and custom fields. Through the REST API, start it with `POST /v1/my/exports` and `{"resource":"contacts"}`, then check `GET /v1/my/exports/{id}` until the download is ready.
+Ask your agent to create a contacts export containing names, subscription status, list membership and custom fields. Through the REST API, start it with `POST /v1/my/exports` and `{"resource":"contacts"}`, then check `GET /v1/my/exports/{id}` until the download is ready. See [Export contacts to CSV](/guides/exporting-contacts) for a complete curl example.
 
 ```text
 Ask your agent: "Create a full contacts export in Nitrosend, wait for it to finish and give me the download link."

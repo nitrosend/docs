@@ -444,6 +444,7 @@ daily sending limit.
 | Send campaign | `POST` | `/campaigns/{id}/send` |
 | **Contacts** | | |
 | List contacts | `GET` | `/contacts` |
+| [Export contacts to CSV](/guides/exporting-contacts) | `POST` | `/exports` |
 | Create contact | `POST` | `/contacts` |
 | Bulk import contacts | `POST` | `/imports` |
 | Poll import status | `GET` | `/imports/{id}` |
@@ -483,6 +484,8 @@ curl -X POST https://api.nitrosend.com/v1/my/imports \
 ```
 
 ## Pagination
+
+For a full copy of your contacts, [start a CSV export](/guides/exporting-contacts) to avoid fetching contacts 100 at a time.
 
 List endpoints return paginated results. Pagination headers are included in the response:
 
