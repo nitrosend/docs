@@ -42,10 +42,9 @@ Small bursts are allowed, and individual flow and transactional messages go
 ahead of campaigns. Queued mail continues automatically, and this pacing is
 separate from your daily sending limit. When you send from a shared
 `nitrosend.net` address, the standard limit is 2,000 billable recipients per
-account in a rolling 24 hours, or the lower Probation limit. Each distinct To, CC
-or BCC recipient counts on campaign, flow and transactional emails. Test sends
-are excluded. If Nitrosend has approved a temporary allowance for your account,
-that allowance applies.
+account in a rolling 24 hours. Each distinct To, CC or BCC recipient counts on
+campaign, flow and transactional emails. Test sends are excluded. An approved
+temporary allowance takes precedence.
 
 Marketing email from a shared `nitrosend.net` address goes only to contacts who
 opened or clicked one of your emails in the last 90 days, and to new contacts for
@@ -55,10 +54,10 @@ together, so mail to people who stopped reading it would send everyone's mail to
 spam. Transactional email is not affected, and email from your own domain goes
 to every subscribed contact.
 
-For sustained campaign volume, connect your own sending subdomain. It does
-not use the shared-domain rate pool; your daily sending limit and other provider
-and safety limits still apply. Upgrading alone does not remove shared-domain pacing
-or raise the shared-domain limit.
+For sustained campaign volume, connect your own sending subdomain and select
+it as your From address. It has no Nitrosend daily recipient cap. Your monthly
+allowance, provider limits and safety checks still apply. Upgrading alone does
+not remove shared-domain pacing or raise the shared-domain limit.
 
 ## Change your Nitrosend address
 
