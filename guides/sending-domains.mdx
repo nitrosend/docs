@@ -216,9 +216,10 @@ verification, domain strength and account signals together. Strong evidence can
 earn a higher standing on day one.
 
 When an account in Probation starts bulk sending, the campaign may show
-**Checking your first batch**. Nitrosend sends an initial group and briefly
-pauses before continuing automatically, provided no other sending restriction
-applies. You can leave the campaign running.
+**Checking your first batch**. Campaigns and bulk flows share a limit of 100
+recipients across the account in the first two minutes. This gives Nitrosend
+time to catch early bounces and complaints. Leave the campaign running. The
+rest continues automatically unless another restriction applies.
 
 Each effective sending identity still owns its own delivery and reputation
 history. History is not copied between domains, and changing sender context
@@ -226,7 +227,7 @@ does not copy its first-send content clearance. Probation continues to require
 review of each changed content identity; higher standing does not bypass sender
 authentication, suppression or safety checks.
 
-The account's fixed plan/standing allowance, provider limits, and delivery
+The monthly allowance, hosted sender limits, provider limits and delivery
 pacing are separate inputs to one admission decision. The API, MCP status, and
 review responses report the binding result; clients should not calculate a
 private limit from plan names.
