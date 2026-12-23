@@ -1,41 +1,82 @@
 ---
 title: Attio
-description: Sync Attio people and list membership into Nitrosend
+description: Sync Attio people, users, companies, deals, workspaces, custom objects and lists into Nitrosend
 ---
 
 # Attio
 
-Connect Attio to keep people and list membership from your CRM synchronized with Nitrosend.
+Connect Attio to turn your CRM into contacts and lists you can email from Nitrosend. After the first sync, changes in Attio arrive automatically.
 
 ## What syncs
 
-The Attio connector imports:
+| In Attio | In Nitrosend |
+|---|---|
+| **People** and **Users** | Contacts, when the record has an email address or phone number |
+| **Companies**, **Deals**, **Workspaces** and **custom objects** | Details linked to the related contacts. They never create contacts of their own |
+| **Lists** | Nitrosend lists with the same members |
 
-- Attio people as Nitrosend contacts (email and phone where present)
-- Attio list membership as Nitrosend list membership
-- Attio source metadata on the contact
+People and lists sync by default. Turn on the other objects when you need them.
 
-Attio notes, tasks, deals, and custom objects are not imported.
+A company, deal, workspace or custom object can sync when it has a relationship to People or Users in Attio. Objects without one show as **Unavailable** in the sync settings.
 
-## Consent handling
-
-Attio is a CRM, not a marketing-consent system, so Nitrosend imports Attio people conservatively: email and phone channels are **unsubscribed by default**. Keep the contact data without widening your sendable audience — opt contacts in through your own consent flow before sending marketing email.
+Attio notes and tasks are not imported.
 
 ## Connect Attio
 
-1. Go to **Integrations** in Nitrosend.
-2. Choose **Attio**.
-3. Click **Connect** and complete the Attio OAuth flow.
-4. Return to Nitrosend and run **Sync contacts**.
+1. Go to **Integrations** in Nitrosend and choose **Attio**.
+2. Click **Connect Attio**, sign in to Attio and approve the access.
+3. The first sync runs in the background. The sync progress tray shows how it is going.
 
-The sync runs in the background — the sync progress tray keeps you updated anywhere in the dashboard, or return to the integration detail page for details. Run **Sync contacts** again any time to refresh.
+## Choose objects and fields
 
-## After import
+Open **Attio** under **Integrations** and go to **Profile sync**.
 
-- Review imported lists in **Contacts > Lists** ([app.nitrosend.com/my/contact-lists](https://app.nitrosend.com/my/contact-lists)).
-- Use [segments](/concepts/segments) to build audiences from Attio lists and contact fields.
-- Send only to contacts who are subscribed in Nitrosend.
+1. Turn on each object you want to sync. Keep at least one of People or Users on.
+2. For companies, deals, workspaces and custom objects, choose the **Contact relationship**: the Attio field that links the record to a person or user. The object it points to, People or Users, must be on too.
+3. Under **Field import**, choose **All supported fields** or **Only selected fields**. Your custom attributes are listed too.
+4. Click **Save sync settings**. Nitrosend runs a full sync with the new settings.
 
-<Warning>
-  Attio sync imports people and list membership. It does not send campaigns, activate automations, or write data back to Attio.
-</Warning>
+If you add a field in Attio later, click **Refresh fields** to see it here.
+
+Turning an object off removes the details it added and empties its **Attio** list, such as **Attio · Companies**. Your contacts and other lists stay.
+
+## Deal pipeline
+
+Turn on **Derive deal traits** for your deals object to add these to each related contact:
+
+- Whether they have a deal, and how many
+- How many deals are open
+- The stage of their latest deal
+- The value of their open pipeline, per currency
+
+Choose the **Stage field** and which stage values count as closed. For pipeline value, also choose the **Amount field** and **Currency field**.
+
+You can use these in [segments](/concepts/segments), for example people whose latest deal is in Negotiation. Other company, deal, workspace and custom object fields are stored with the contact, but segments and merge tags can't use them yet.
+
+## Lists
+
+With **Mirror Attio lists** on, each Attio list for an object you sync becomes a Nitrosend list. When someone joins or leaves the list in Attio, they join or leave it in Nitrosend.
+
+Nitrosend also keeps one list per synced object, such as **Attio · People**.
+
+A live [flow](/concepts/flows) that starts when a contact joins a list also starts for people added through Attio. The first sync of a list doesn't start flows, so connecting Attio won't email everyone already on it.
+
+## Automatic updates
+
+When you connect, Nitrosend registers a webhook in your Attio workspace. New, changed and deleted records and list changes then arrive on their own, usually within a few minutes. When a lot changes in Attio at once, updates can take an hour or more.
+
+Nitrosend also re-checks everything once a week in case an update was missed. You don't need to sync by hand, but run **Sync contacts** after you create a new list in Attio to bring in its name and members straight away.
+
+If you delete a person in Attio, their contact stays in Nitrosend.
+
+## Email subscription status
+
+New contacts from Attio are subscribed to email and not subscribed to SMS. Attio has no standard field for marketing consent, so check who agreed to hear from you before your first campaign, and unsubscribe anyone who didn't: select them in **Contacts** and choose **Unsubscribe from emails**.
+
+Later syncs never change the status of an address Nitrosend already has, so an address that unsubscribed stays unsubscribed. If someone's email address changes in Attio, the new address arrives subscribed.
+
+## Permissions
+
+Nitrosend asks for read access to records, objects, lists and list entries, and permission to manage its own webhook. It never creates, edits or deletes records in Attio.
+
+Disconnecting Attio in Nitrosend removes the webhook from your workspace.
