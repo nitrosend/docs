@@ -47,6 +47,7 @@ export default defineConfig({
                 "integrations/gemini",
                 "integrations/antigravity",
                 "integrations/vscode",
+                "integrations/microsoft-copilot",
                 "integrations/windsurf",
                 "integrations/zed",
                 "integrations/v0",
