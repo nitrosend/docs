@@ -17,7 +17,7 @@ There is no server to build and no secret key to expose. The form authenticates 
 
 1. Go to **Contacts** and open the list you want signups to land on (for example, `Newsletter`).
 2. Edit the list. Below the contact toolbar there is a **Website signup form** panel.
-3. On first use the panel auto-creates a public key named `Website Forms` for the brand and reveals it, so the snippet works immediately.
+3. If the brand has no website key yet, choose **Create website key**. The panel then shows the key and a snippet that uses it.
 
 Using an agent? Add the steps as a skill: `npx skills add nitrosend/claude --skill signup-form-builder`
 
@@ -92,7 +92,7 @@ await nitro.contacts.signup({
 
 ## Restrict the form to your domain
 
-Use the **Allowed origins** field in the panel to lock a key to your own site. Enter a comma-separated list of origins, for example:
+Use the **Allowed website origins (optional)** field in the panel to lock a key to your own site. Enter a comma-separated list of origins and choose **Save origins**, for example:
 
 ```
 https://yourdomain.com, https://www.yourdomain.com

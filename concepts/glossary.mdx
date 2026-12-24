@@ -22,12 +22,13 @@ These are the top-level areas, in the order they appear.
 | **Flows** | Automated sequences that run on a trigger rather than on a date, like a welcome series. More in [Flows](/concepts/flows). |
 | **Templates** | Reusable email designs you can start a campaign or flow step from. Carries a **New** chip. More in [Templates](/concepts/templates). |
 | **Inbox** | A shared mailbox where replies to your sending land and your AI agent can draft answers. More in [Agent Inbox](/concepts/agent-inbox). |
+| **Outreach** | Personal email to people who haven't signed up yet, sent from your connected mailboxes. More in [Outreach](/concepts/outreach). |
 | **Activity** | The record of what actually went out and what happened to it. See [Activity and the Send Log](#activity-and-the-send-log). |
 | **Contacts** | Everyone you can email, plus the ways of grouping them. See [Audiences](#audiences-contacts-lists-segments-and-saved-views). |
 | **Clients** | For agencies managing separate accounts on behalf of their own customers. Only appears if your account is set up for managed clients. |
 | **Brand** | Everything that defines who an email comes from and what it looks like. See [Brand](#brand-what-recipients-see). |
 | **Integrations** | Connections to other tools — your email provider, CRM, or store. See [Integrations](#integrations). |
-| **Settings** | How the current brand is operated: Domains, API Keys, AI Memory and Channels. See [Settings](#settings-how-the-current-brand-is-operated). |
+| **Settings** | How the current brand is operated: Domains, API Keys, Brand memory and Channels. See [Settings](#settings-how-the-current-brand-is-operated). |
 | **Learning Center** | Guides and walkthroughs inside the app. |
 | **Affiliates** | Your referral dashboard. Only appears if you are on the affiliate program. |
 
@@ -85,7 +86,7 @@ Both share the same status words:
 - `cancelled` — stopped and not resumable.
 - `archived` — filed away, out of your normal lists.
 
-**Go Live** publishes a draft flow and starts it. After that, saving a live or paused flow attempts to publish the change: new entrants get the new version and people already in the flow finish on the version they entered. If a check or permission holds it, **Change not live** shows what needs attention, and the previous published version remains in place: a live flow keeps running and a paused flow stays paused.
+**Go Live** publishes a draft flow and starts it. After that, saving a live or paused flow attempts to publish the change: new entrants get the new version and people already in the flow finish on the version they entered. If you change your From address under **Brand > Sender**, emails that follow the brand's sender use the new address from their next send, even for people already in the flow. Some older flows keep their published address until you publish them again, and people already in those flows keep the old one. If a check or permission holds it, **Change not live** shows what needs attention, and the previous published version remains in place: a live flow keeps running and a paused flow stays paused.
 
 A campaign that closed after reaching only part of its audience shows **Partially sent**, with how many were sent and why. A send that can still be resumed keeps its paused status instead.
 
@@ -156,9 +157,11 @@ These three areas separate what recipients see, how the current brand is operate
 
 The **Brand** area holds the identity and sender details recipients see. Its tabs:
 
-Brand Kit and Sender are the canonical Brand pages. You may also see Domains, API Keys and AI Memory in the Brand tab row as migration notices; those entries explain that the operational pages have moved to Settings and link to their new locations.
+Brand has three tabs: Brand Kit, Images and Sender. Domains, API Keys and Brand memory are under Settings.
 
 **Brand Kit**: your logo, colors and voice. Contains **Company** (company name, description, and **physical address**, which is required in the footer of marketing email by law), **Brand Identity** (spacing, corner radius and type sizes that give your emails a consistent look), **Brand Voice** (how your AI agent should write for you), **Social Links**, and **Footer** (the shared marketing email footer and the Nitrosend badge setting).
+
+**Images**: the pictures saved for this brand. See, upload and remove them here, and reuse them in any email. ([app.nitrosend.com/my/brand/images](https://app.nitrosend.com/my/brand/images))
 
 **Sender** — the *Sender & Testing* card, where three fields decide what recipients see:
 
@@ -176,7 +179,7 @@ The **Settings** area is scoped to the current brand. Its tabs:
 
 **Webhooks**: HTTPS endpoints of yours that receive signed events as the brand's transactional email is sent, delivered, bounced, opened and replied to, and as the account changes. Only shown if your role can manage API keys. See [Webhooks](/integrations/webhooks). ([app.nitrosend.com/my/settings/webhooks](https://app.nitrosend.com/my/settings/webhooks))
 
-**AI Memory** — a free-text note your AI agent reads every time it works on your account: preferences, house style, things to always or never do. ([app.nitrosend.com/my/settings/memory](https://app.nitrosend.com/my/settings/memory))
+**Brand memory**: your brand's goal, and the instructions Nitrosend and your agent use when they write for you, such as preferences, house style and things to always or never do. ([app.nitrosend.com/my/settings/memory](https://app.nitrosend.com/my/settings/memory))
 
 **Channels** — the current brand's SMS numbers. ([app.nitrosend.com/my/settings/channels](https://app.nitrosend.com/my/settings/channels))
 
@@ -206,7 +209,7 @@ Records prefixed **From-domain** (From-domain DKIM, From-domain DMARC, and so on
 
 ## Activity and the Send Log
 
-**Activity** is the overview: how much went out and how it performed ([app.nitrosend.com/my/activity](https://app.nitrosend.com/my/activity)). The **Send Log** is the itemised list, one row per message ([app.nitrosend.com/my/sends/log](https://app.nitrosend.com/my/sends/log)).
+**Activity** is the overview: how much went out and how it performed ([app.nitrosend.com/my/activity](https://app.nitrosend.com/my/activity)). Its **Engagement** view covers opens and clicks, and **Deliverability** shows spam complaints and bounces by day, inbox provider, campaign and flow. The **Send Log** is the itemised list, one row per message ([app.nitrosend.com/my/sends/log](https://app.nitrosend.com/my/sends/log)).
 
 Sends are labeled by where they came from: **Campaign**, **Flow**, **Test**, or **Transactional** (triggered one-to-one mail like a receipt, rather than marketing).
 
@@ -252,4 +255,4 @@ Nitrosend is built to be driven by an AI assistant as well as by hand, and both 
 Two terms belong to that surface specifically:
 
 - **MCP** — the protocol your assistant uses to talk to Nitrosend. Setting it up is covered in [Integrations](/integrations/overview).
-- **Brand Kit and AI Memory** — what the agent reads to stay on-voice. See [Brand Kit and memory](/integrations/mcp-brand-kit-memory).
+- **Brand Kit and Brand memory** — what the agent reads to stay on-voice. See [Brand Kit and memory](/integrations/mcp-brand-kit-memory).

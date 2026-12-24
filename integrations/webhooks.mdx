@@ -41,8 +41,8 @@ stops sending those two events.
 | `campaign.stopped` | Nitrosend paused a campaign send because its bounce or spam-complaint rate crossed the stop threshold. |
 | `flow.paused` | Nitrosend paused a flow because its bounce or spam-complaint rate crossed the pause threshold. |
 | `sending.paused` | Nitrosend paused all sending on the account. |
-| `sending.limit_approaching` | The account has used most of its rolling 24-hour sending allowance. |
-| `sending.limit_reached` | The account has used its whole rolling 24-hour allowance; sends wait for capacity. |
+| `sending.limit_approaching` | The account has used most of its rolling 24-hour sending allowance, such as the one for shared `nitrosend.net` addresses. |
+| `sending.limit_reached` | The account has used its full allowance; affected sends wait for capacity. |
 | `import.completed` | A contact import finished. |
 | `import.failed` | A contact import failed. |
 | `domain.verified` | A sending domain passed DNS verification and can send. |
@@ -59,7 +59,10 @@ the others reach the webhooks of the brand they concern. The
 In the dashboard, open **Settings > Webhooks** and choose **New Webhook**
 ([app.nitrosend.com/my/settings/webhooks](https://app.nitrosend.com/my/settings/webhooks)).
 Enter the endpoint URL and pick the events it should receive. Settings lists
-the email events; add account events through the API.
+the email events; add account events through the API. With
+`email.received` selected, you can choose one inbox under **Inbox for received
+email**, or leave **All inboxes** to include replies from connected mailboxes
+too. Over the API, set `inbox_id` to limit received mail to one inbox.
 
 Or create it with the API:
 
