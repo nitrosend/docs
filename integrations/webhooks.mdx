@@ -42,7 +42,7 @@ stops sending those two events.
 | `flow.paused` | Nitrosend paused a flow because its bounce or spam-complaint rate crossed the pause threshold. |
 | `sending.paused` | Nitrosend paused all sending on the account. |
 | `sending.limit_approaching` | The account has used most of its rolling 24-hour sending allowance, such as the one for shared `nitrosend.net` addresses. |
-| `sending.limit_reached` | The account has used its full allowance; affected sends wait for capacity. |
+| `sending.limit_reached` | The account has used its full rolling 24-hour allowance; affected sends wait for capacity. |
 | `import.completed` | A contact import finished. |
 | `import.failed` | A contact import failed. |
 | `domain.verified` | A sending domain passed DNS verification and can send. |

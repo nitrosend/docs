@@ -45,7 +45,7 @@ Once connected, Stripe sends account events to Nitrosend. Each event is verified
 | Trial ending | `customer.subscription.trial_will_end` |
 | Payment failed | `invoice.payment_failed` |
 
-Every trigger carries `event.source`, `event.stripe_event_id`, `event.stripe_event_type` and `event.customer_id`; subscription triggers add `event.plan` and `event.currency`, and purchase, checkout and failed payment triggers add `event.amount`. Use `event.amount` in a split to treat larger orders differently. A redelivered Stripe event never enrols a contact twice.
+Every trigger carries `event.source`, `event.stripe_event_id`, `event.stripe_event_type` and `event.customer_id`; subscription triggers add `event.plan` and `event.currency`, and purchase, checkout and failed payment triggers add `event.amount`, in whole currency units (49.5 for $49.50, not 4950). Use `event.amount` in a split to treat larger orders differently. A redelivered Stripe event never enrols a contact twice.
 
 ## Connect Stripe
 
