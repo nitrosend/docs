@@ -30,6 +30,8 @@ Lifetime spend: {{ data.shopify.customers.amount_spent }}
 
 Values are HTML-escaped in the HTML version of the email, so a field can't add markup.
 
+Merge tags fill in values. Use a default for when a field is empty. To show different content based on a condition, use a **Split** step in a flow or send a separate campaign to each segment.
+
 ## Reuse a template inside an email
 
 In the visual editor for a campaign or flow email, choose a design from **Your templates** to insert a linked copy. The source must be a standalone designed template in the same brand. This suits a shared header, footer or promo strip: editing the source template updates eligible drafts and flows. Emails in live and paused flows publish the change when the flow's checks and permissions allow it; with Safe Mode on, a change already waiting to be published, or a random split in the flow, the update is saved as a draft for you to publish. Draft campaigns update, and campaigns already approved or scheduled keep the content they were approved with.
@@ -41,3 +43,5 @@ Through the API, link a section with `block.template_id`. To see where a library
 ## MJML rendering
 
 Templates are stored as structured JSON and rendered to MJML for maximum email client compatibility. You don't need to write any HTML.
+
+For a custom HTML marketing email, put your company or brand name, the postal address from your Brand Kit and a visible Unsubscribe link to `{{ unsubscribe_url }}` together in one block. Nitrosend adds any required detail that's missing. Transactional emails don't get an automatic footer.

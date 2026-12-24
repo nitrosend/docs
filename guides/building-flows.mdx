@@ -34,7 +34,7 @@ Building a welcome series with an agent? Add the steps as a skill: `npx skills a
 - **Send email**: send an email to the contact
 - **Send SMS message** (limited release, not yet on for every account): send a text message
 - **Wait** — pause for a duration (e.g., 2 days)
-- **Split**: branch on a condition. It can read contact properties, behavior, or the data on the event that started this run of the flow. Under **Current event**, pick one of the trigger event's fields, such as the order total on an `order_placed` trigger. Contacts who match go down Yes; everyone else goes down No
+- **Split**: branch on a condition. It can read contact properties, behavior, or the data on the event that started this run of the flow. Under **Current event**, pick one of the trigger event's fields, such as the order total on an `order_placed` trigger. For a custom event, first list its fields in the trigger's settings under **Fields to branch on**: enter the **Event key**, such as `cart_total`, choose a **Type**, then select **Add field**. Contacts who match go down Yes; everyone else goes down No
 - **Emit Event**: record a business event. Another flow can use it as its trigger, so one flow can hand off to the next
 - **Send Webhook**: call an external URL with POST, PUT or PATCH
 - **Categorize reply** — route a received reply into your named paths, plus Other
@@ -49,7 +49,7 @@ Testing an email does not enroll a customer or simulate an entire journey.
 
 ## Editing a live flow
 
-Saving a change to a live or paused flow attempts to publish it. The flow keeps its status: a live flow stays live, and a paused flow runs the new version when you resume it. People already in the flow finish on the version they started with, and new entrants get your change.
+Saving a change to a live or paused flow attempts to publish it. The flow keeps its status: a live flow stays live, and a paused flow runs the new version when you resume it. People already in the flow finish on the version they started with, and new entrants get your change. If you change your From address under **Brand > Sender**, emails that follow the brand's sender use the new address from their next send, even for people already in the flow. Some older flows keep their published address until you publish them again, and people already in those flows keep the old one.
 
 Every save runs the same checks as going live. If a check or permission holds the change back, your edit is saved, **Change not live** shows what needs attention, and the previous published version remains in place: a live flow keeps running it and a paused flow stays paused. With Safe Mode on, a change saved by an agent waits for the account owner or an admin to publish it.
 

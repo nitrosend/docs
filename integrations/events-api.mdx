@@ -86,6 +86,8 @@ A flow with the `order_paid` trigger can read the payload under `event`:
 Order {{ event.order.id }} for {{ event.order.total }} {{ event.order.currency }}
 ```
 
+To branch on a custom event's field, first list it in the trigger's settings under **Fields to branch on**: enter the **Event key**, such as `cart_total`, choose a **Type**, then select **Add field**. A **Split** step then offers it under **Current event**.
+
 When a field may be absent, give the email a safe default:
 
 ```liquid

@@ -1,11 +1,11 @@
 ---
-title: Brand Kit & AI Memory
+title: Brand Kit & Brand memory
 description: Teach your AI your brand voice, goals, and strategy so every email it creates is on-brand
 ---
 
-# Brand Kit & AI Memory
+# Brand Kit & Brand memory
 
-Nitrosend's two most powerful MCP features are **Brand Kit** and **AI Memory**. Together, they give your AI assistant deep context about your business — so every email it creates automatically matches your brand, follows your strategy, and improves over time.
+Nitrosend's two most powerful MCP features are **Brand Kit** and **Brand memory**. Together, they give your AI assistant deep context about your business — so every email it creates automatically matches your brand, follows your strategy, and improves over time.
 
 ## Brand Kit
 
@@ -68,72 +68,64 @@ Without Brand Kit, your AI has to guess your brand colors, tone, and style for e
 - Footer compliance (CAN-SPAM address) is handled automatically
 - Every email is consistent, whether created by you, your team, or AI
 
-## AI Memory
+## Brand memory
 
-**AI Memory** is a persistent document that your AI reads every time it interacts with your Nitrosend account via MCP. It's where you tell the AI about your business goals, target audience, email strategy, and anything else it should know. Edit it under **Settings > AI Memory** ([app.nitrosend.com/my/settings/memory](https://app.nitrosend.com/my/settings/memory)).
+**Brand memory** holds your **Brand goal** and your **Instructions**, under **Settings > Brand memory** ([app.nitrosend.com/my/settings/memory](https://app.nitrosend.com/my/settings/memory)). Set the goal to revenue, clicks or opens. Write your instructions in Markdown: your audience, your email strategy, your house style and anything else Nitrosend and your agent should know.
 
-Think of it as giving your AI marketing assistant a briefing document that it reads before every task.
+### What to put in Brand memory
 
-### What to put in AI Memory
-
-AI Memory is free-form markdown. Here are the most impactful things to include:
+Your instructions start with three headings: Preferences, Insights and Notes. Here are the most useful things to include:
 
 ```markdown
-## Brand Voice
-We're friendly but professional. We write in second person ("you") 
-and keep sentences short. No corporate jargon. We use humor sparingly 
-but effectively.
+## Preferences
+- Friendly but professional. Write in second person ("you") and keep
+  sentences short. No corporate jargon.
+- One clear call to action per email.
+- Never use clickbait subject lines.
+- Avoid discount-heavy messaging: we compete on value, not price.
 
-## Target Audience
-Small business owners and indie creators who are tech-savvy but 
-time-poor. They value efficiency and straight talk over flashy design.
+## Insights
+- Our readers are small business owners and indie creators who are
+  tech-savvy but short on time.
 
-## Email Strategy
-- Weekly newsletter every Tuesday at 10am EST
-- Welcome series: 5 emails over 2 weeks
-- Re-engagement flow for contacts inactive 30+ days
-- Always include one clear CTA per email
+## Notes
+- Weekly newsletter every Tuesday at 10am EST.
+- Welcome series: 5 emails over 2 weeks.
+- No more than 3 emails a week to any contact.
 
-## Current Goals
-- Grow newsletter to 5,000 subscribers by Q2 2026
-- Improve open rate from 35% to 45%
-- Launch product announcement campaign in April
-
-## What NOT to do
-- Never use clickbait subject lines
-- Don't send more than 3 emails per week to any contact
-- Avoid discount-heavy messaging — we compete on value, not price
+## Subject lines
+- Under 50 characters, sentence case.
 ```
 
-### How to configure AI Memory
+### How to configure Brand memory
 
 <Tabs>
   <Tab title="Dashboard">
-    Go to **Settings > AI Memory** in the Nitrosend dashboard ([app.nitrosend.com/my/settings/memory](https://app.nitrosend.com/my/settings/memory)). Edit the markdown document and save.
+    Go to **Settings > Brand memory** in the Nitrosend dashboard ([app.nitrosend.com/my/settings/memory](https://app.nitrosend.com/my/settings/memory)). The account owner can choose **Set goal** or **Edit** under **Brand goal**, pick a measure and choose **Save goal**. Edit your **Instructions** separately; they save when you leave the editor.
   </Tab>
   <Tab title="Via MCP (AI prompt)">
     Ask your connected AI assistant:
     ```
-    Update my AI memory with our Q2 marketing goals: grow to 5000 
-    subscribers, improve open rate to 45%, launch product campaign in April
+    Add to my Nitrosend brand memory: we never send more than 3 emails a
+    week to any contact, and every email has one call to action
     ```
     Claude will read the current memory, add the new information, and save it. You can also ask Claude to read it:
     ```
-    What's in my Nitrosend AI memory?
+    What's in my Nitrosend brand memory?
     ```
   </Tab>
 </Tabs>
 
-### How AI Memory works with MCP
+### How Brand memory works with MCP
 
-When your AI connects to Nitrosend via MCP, it receives your AI Memory as context. This means:
+Your connected agent can read your instructions. Nitrosend uses them when it writes emails, and uses your Brand goal to guide its suggestions. For replies, Outreach and subject lines, Nitrosend uses your Preferences plus the section with a matching heading, so put rules for one kind of work under its own heading: Support for replies, Outreach, or Subject lines. This means:
 
 1. **Every email** Claude creates reflects your stated brand voice and strategy
 2. **Flow design** follows your documented email cadence and rules
 3. **Campaign targeting** considers your audience description and goals
 4. **Recommendations** are aligned with your stated priorities
 
-The more context you put in AI Memory, the less you need to explain in each prompt.
+The more context you put in Brand memory, the less you need to explain in each prompt.
 
 ## Brand + Memory in action
 
@@ -152,7 +144,7 @@ Here's the difference these settings make:
 > **Claude**: Done. I've created a campaign using your indigo brand theme, written in your friendly-but-professional tone, targeting your active subscribers. The CTA links to your product page. Here's a preview — want me to send a test?
 
 <Tip>
-  **Start with Brand Kit, then add AI Memory.** Brand Kit handles the visual and compliance basics. AI Memory adds the strategic layer that makes your AI truly effective.
+  **Start with Brand Kit, then add Brand memory.** Brand Kit handles the visual and compliance basics. Brand memory adds the strategic layer that makes your AI truly effective.
 </Tip>
 
 ## MCP tools for Brand Kit & Memory
@@ -161,7 +153,7 @@ Here's the difference these settings make:
 |------|-------------|
 | `nitro_select_brand` | Switch the current brand for OAuth MCP sessions |
 | `nitro_set_brand_kit` | Set brand identity from a website URL or direct fields |
-| `nitro_set_memory` | Read, update, patch, or append to AI Memory |
+| `nitro_set_memory` | Read, replace, patch or append to your brand's instructions |
 
 | Resource | What it provides |
 |----------|-----------------|

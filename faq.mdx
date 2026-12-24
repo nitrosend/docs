@@ -63,6 +63,13 @@ A delivery event means the receiving server accepted the message, which may
 still reach Junk. See [Sending to Outlook and Microsoft 365](/guides/microsoft-delivery)
 for authentication, unsubscribe requirements and the right investigation path.
 
+### My email shows as delivered, but it isn't in the Gmail inbox. Where is it?
+Delivered means Gmail accepted the email. Gmail then decides which folder it goes to. Search Gmail for `in:anywhere from:hello@yourdomain.com`, using your own From address, to include Spam and Trash, and check Filters and Blocked Addresses in Gmail's settings. If it's in Spam, choose **Report not spam**. On a computer, open the email, choose **More**, then **Show original**, and check that SPF, DKIM and DMARC passed. Sending from your own verified domain, and to people who engaged recently, gives you the best chance of reaching the inbox. For login codes and password resets, subscribe a [webhook](/integrations/webhooks) to `email.delivered`, `email.bounced` and `email.failed` so your app knows what happened to each one.
+
+```text
+Ask your agent: "Using Nitrosend, show the delivery status and timeline for my last email to [email address], and check that my sending domain is verified."
+```
+
 ### What should I check if my sending domain is unverified?
 Enter each record's Host, type and value exactly as shown on the Domains screen. Add them where your domain's DNS is hosted, which is wherever its nameservers point; that may not be your registrar or your email provider. Some DNS providers append your domain automatically, so using the supplied Host value avoids duplicating it. If a valid DMARC policy already applies to your domain, keep it; if Nitrosend reports an invalid or duplicate DMARC record, fix it so only one valid policy remains. Allow time for DNS changes to appear, then ask your agent to compare the published records with the required values. If a previously verified domain becomes unverified, check whether a record has changed or been removed.
 
@@ -74,7 +81,7 @@ Ask your agent: "Check my Nitrosend sending domain and compare each published DN
 A domain can belong to one Nitrosend account, so check whether you previously registered with another email address. If you see **Ask to join that workspace**, choose it and confirm your request from the email Nitrosend sends you. An owner or admin of that workspace can approve or decline it under Account, then Team. You can also sign in to the account that holds it, or choose **Raise with the team** and confirm the support request in NitroLLM. If the domain is on another brand in your own account, switch to that brand instead. Invite colleagues through the Team page to share the existing account.
 
 ### Why can I receive a spam-complaint warning when my dashboard shows few complaints?
-Inbox providers report complaints differently, so the dashboard does not represent every spam report. A low displayed count alone does not establish a healthy sending audience. Focus on subscribed contacts who have engaged recently, hold back never-engaged contacts and make unsubscribing easy.
+Inbox providers report complaints differently, so the dashboard does not represent every spam report. You can see the complaints Nitrosend has recorded under Activity, then Deliverability. A low displayed count alone does not establish a healthy sending audience. Focus on subscribed contacts who have engaged recently, hold back never-engaged contacts and make unsubscribing easy.
 
 ```text
 Ask your agent: "Show my recorded Nitrosend complaints from the last 30 days, then build a segment of subscribed contacts who opened or clicked in the last 90 days."
@@ -101,14 +108,14 @@ Ask your agent: "Using Nitrosend, check the setup for [sending subdomain] and sh
 Nitrosend can use your verified main domain as the From address for a paired sending subdomain. For example, `hello@send.yourdomain.com` can appear as `hello@yourdomain.com`. When this applies to your brand sender, Brand, then Sender shows the address recipients see and explains why. Contact support if you want to keep the subdomain in your From address.
 
 ### How do I move from my Nitrosend address to my own domain?
-Verify your domain under Settings, then Domains. Once no campaign is sending, scheduled or waiting for approval, and no email is still going out from your current address, set the new From address under Brand, then Sender. If your Reply-To was blank or was your current address, it changes to the new From address too, so set a Reply-To you monitor if that address has no mailbox. If any live or paused flows need to move or wait, Nitrosend summarizes which will move and which will wait, and asks you to confirm before anything changes. A flow with unpublished changes waits. You publish a moved flow yourself when Safe Mode is on, when it has a random split, or when something that decides who enters it or when its steps run has changed since it was last published; if a flow says your latest change isn't live yet, follow the steps it shows. An email step that sets its own From keeps it until you change its From domain in that step's Delivery settings or choose Brand default there, and a draft flow picks up the new address the next time you save it. People already in a flow keep the sender they started with, and new entrants get the new one once the flow's change is published. Tracked links in new emails use the sending domain once its tracking DNS and HTTPS checks pass.
+Verify your domain under Settings, then Domains. Once no campaign is sending, scheduled or waiting for approval, and no email is still going out from your current address, set the new From address under Brand, then Sender. If your Reply-To was blank or was your current address, it changes to the new From address too, so set a Reply-To you monitor if that address has no mailbox. Emails in live and paused flows that use your brand's sender switch to the new address from their next send, including for people partway through, and you don't need to publish the flow again. Some older flows keep their published From address. Nitrosend names up to three of them after the change and says how many more there are. Publish them with the brand's sender to switch new contacts over; people already in those flows keep the old address. An email step that sets its own From keeps it until you change its From domain in that step's Delivery settings or choose Brand default there, and a draft flow picks up the new address the next time you save it.  Tracked links in new emails use the sending domain once its tracking DNS and HTTPS checks pass.
 
 ```text
-Ask your agent: "Using Nitrosend, check my current brand sender and ask me before setting it to [address]. If Nitrosend asks me to confirm which flows will move, show me its summary and wait for my answer. Afterward, show me which flows moved or wait, and list any email steps that still send from my old address."
+Ask your agent: "Using Nitrosend, check my current brand sender and ask me before setting it to [address]. Afterward, tell me which flows still use my old address and list any email steps that set their own From."
 ```
 
 ### Can I email my whole list on day one?
-Email from a shared `nitrosend.net` address can reach up to 2,000 recipients per account per rolling 24 hours. Its marketing email goes to contacts who opened or clicked in the last 90 days and to new contacts for their first 3 emails. Email from your own verified sending domain has no Nitrosend daily recipient cap. Content review, pacing and your email allowance still apply. On a new account, campaigns and bulk flows share a limit of 100 recipients in the first two minutes so Nitrosend can check for early bounces and complaints. The rest continues automatically unless another restriction applies.
+Email from a shared `nitrosend.net` address can reach up to 2,000 recipients per account per rolling 24 hours. Its marketing email goes to contacts who opened or clicked in the last 90 days and to new contacts for their first 3 emails. Email from your own verified sending domain has no Nitrosend daily recipient cap. Upgrading your plan doesn't raise the shared-address limit, so if you need to reach more than 2,000 people on a set day, verify your own domain and select it as your From address before you schedule the campaign. Content review, pacing and your email allowance still apply. On a new account, campaigns and bulk flows share a limit of 100 recipients in the first two minutes so Nitrosend can check for early bounces and complaints. The rest continues automatically unless another restriction applies.
 
 ```text
 Ask your agent: "Plan my first Nitrosend sends for my subscribed contacts, starting with the most engaged and staying within my current daily sending limit."
@@ -165,7 +172,11 @@ Bring them with you. Import the old platform's unsubscribed file as unsubscribed
 It depends on the size of the list. File imports and integration syncs run in the background and show progress, so you can leave the page and come back. A file import starts no flows unless you turn on Start flows. For a big list or a long history, [book a time](https://calendly.com/nitrosend/nitrosend-enterprise) and we'll do it with you.
 
 ### How do I get a signup form on my website?
-Ask your agent: "create a Nitrosend signup form for my [Newsletter] list and give me the embed snippet for my site." Paste the snippet, and new subscribers flow straight into the list (and any welcome flow attached to it).
+In Contacts, open the list you want signups to join and edit it. Under **Website signup form**, choose **Create website key** if you don't have one yet, then copy the snippet. Paste it into your site, or give it to your agent to place and style. New subscribers join the list and enter any live **Add to list** flows whose filters they match. See [Website signup forms](/guides/website-signup-forms).
+
+```text
+Ask your agent: "Add this Nitrosend signup form to my website and match it to my site's design: [paste the snippet]. Keep the hidden field and the script tag as they are."
+```
 
 ### What's the difference between a list and a segment?
 Lists are buckets you put contacts into (newsletter, customers). Segments are saved filters that update themselves (opened in the last 90 days). When sending, you choose who to send to and who to exclude.
@@ -174,7 +185,7 @@ Lists are buckets you put contacts into (newsletter, customers). Segments are sa
 Choose Verify list on Contacts, pick an audience and confirm the quote. Each checked contact gets a result in the Verified column: Valid, Invalid, Disposable, Unknown or Catch-all. Invalid and disposable addresses are left out of sends. Unknown and Catch-all addresses bounce more often, so they're left out too unless you choose to include them. Nobody is deleted or unsubscribed. See [Verifying your list](/guides/verifying-your-list).
 
 ### Where is my suppression list?
-Ask your agent or use the API to view suppressed addresses and their reasons. Suppressions prevent sends to unsubscribed addresses, hard bounces and spam complainants, even when those contacts remain in your lists. Your agent can also unsubscribe addresses in batches, including invalid addresses identified by list verification.
+Ask your agent or use the API to view suppressed addresses and their reasons. Suppressions prevent sends to unsubscribed addresses, hard bounces and spam complainants, even when those contacts remain in your lists. Your agent can also unsubscribe addresses in batches, including invalid addresses identified by list verification. If an address was blocked by a bounce and the mailbox works now, ask support to review the block.
 
 ```text
 Ask your agent: "Show my Nitrosend suppression list with the reason for each address."
@@ -207,7 +218,7 @@ Ask your agent: "Create a full contacts export in Nitrosend, wait for it to fini
 Yes, both, through one place with one set of analytics. If your product already sends through Resend, Postmark or SendGrid, connect that API key under Integrations (Starter and up) and your provider becomes Nitrosend's delivery engine: point your transactional sends at Nitrosend, delivery keeps riding your own infrastructure, and everything you send shows on one timeline in Activity. You don't have to migrate everything on day one.
 
 ### Can I send cold email with Nitrosend?
-Use Outreach, which is in Beta by invitation. It sends personal emails from a connected mailbox at a steady pace, needs an eligible paid monthly plan and is billed per brand, and by default each email account warms up gradually to its daily limit. When Nitrosend receives a reply, through reply sync or a Nitrosend reply Inbox, that person's remaining follow-ups stop. Gmail connections only send, so for follow-ups with Gmail choose an active Nitrosend reply Inbox in the outreach's Sending tab, or keep the outreach to one email and check replies in Gmail. Campaigns and flows are for people who signed up to hear from you, so a cold email sent as a campaign or flow is held for review. Open [Outreach](https://app.nitrosend.com/my/outreach) to check your access, join the waitlist or see your request's status. See [Get started with Outreach](/guides/outreach).
+Yes, with Outreach. It's open to every account, sends personal emails from a connected mailbox at a steady pace, needs an eligible paid monthly plan and is billed per brand. By default each email account warms up gradually to its daily limit. When Nitrosend receives a reply, through reply sync or a Nitrosend reply Inbox, that person's remaining follow-ups stop. Gmail connections only send, so for follow-ups with Gmail choose an active Nitrosend reply Inbox in the outreach's Sending tab, or keep the outreach to one email and check replies in Gmail. Campaigns and flows are for people who signed up to hear from you, so a cold email sent as a campaign or flow is held for review. Open [Outreach](https://app.nitrosend.com/my/outreach) to get started. The first 30 days are free on an eligible paid monthly plan. After that, Outreach is billed monthly for each brand unless you cancel it before the trial ends. See [pricing](https://nitrosend.com/pricing.md) and [Get started with Outreach](/guides/outreach).
 
 ### How do I get the Agent Inbox?
 The Agent Inbox is where replies land for your agent and your team to answer. Open Inbox in the dashboard to set up your first inbox. See [Using the Agent Inbox](/guides/agent-inbox) for setup.
@@ -217,7 +228,7 @@ There's no setting that emails you about each reply. Replies go to your brand's 
 
 When replies reach Nitrosend, through an [Agent Inbox](/guides/agent-inbox) address or a connected mailbox that reads replies, you can also pass them on to Slack, Zapier or similar:
 
-- Subscribe a [webhook](/integrations/webhooks#replies) to `email.received`. It reports mail that reaches an Agent Inbox address, replies included, and replies to your emails that come back into a connected mailbox.
+- Subscribe a [webhook](/integrations/webhooks#replies) to `email.received`. It reports mail that reaches an Agent Inbox address, replies included, and replies to your emails that come back into a connected mailbox. To hear about one inbox only, choose it under **Inbox for received email**. Leave **All inboxes** selected to include mail from all your Agent Inboxes and replies from connected mailboxes. Quarantined messages are excluded.
 - Or build a flow that starts on **Email reply received**, which fires on replies to your emails, and add a **Send Webhook** step.
 
 ### What should I check before sending with a transactional template?
@@ -241,7 +252,7 @@ Yes, properly. Campaigns have a full WYSIWYG editor, flows have a visual builder
 Campaigns and flows include an HTML email and a plain-text version, which you can write yourself using custom plain-text mode. For transactional messages, the API accepts a subject and body and sends your words with a minimal HTML version alongside the text version. Use campaigns or flows for marketing emails.
 
 ### Can I use a PO Box as my mailing address?
-Yes, you can use a registered PO Box instead of your home address. Add it to your Brand Kit so Nitrosend includes it in campaign and flow footers. If your Brand Kit has no address yet, Nitrosend suggests one it found on your website; nothing is saved until you confirm it. For US CAN-SPAM requirements, use a USPS-registered PO Box or another qualifying address described in the [FTC guidance](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business). Send marketing through campaigns or flows with your sender details and unsubscribe link.
+Yes, you can use a registered PO Box instead of your home address. Add it to your Brand Kit so Nitrosend includes it in campaign and flow footers. If your Brand Kit has no address yet, Nitrosend suggests one it found on your website; nothing is saved until you confirm it. Nitrosend doesn't supply an address for you to use. For US CAN-SPAM requirements, use a USPS-registered PO Box or another qualifying address described in the [FTC guidance](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business). Elsewhere, check which addresses your local rules accept. Send marketing through campaigns or flows with your sender details and unsubscribe link.
 
 ```text
 Ask your agent: "Set my Nitrosend brand's mailing address to [address], then check my campaign's footer and sending readiness."
@@ -254,7 +265,7 @@ Go to Brand, then Sender, then Engagement tracking, where open and click trackin
 Yes. UTM tagging is on by default for campaign and marketing flow emails, so Shopify, Google Analytics and other analytics tools credit the visit to your email. Nitrosend tags eligible links to the domains listed under UTM tags, including their subdomains. Existing UTM tags are preserved. Unsubscribe links, Nitrosend tracking links, test sends, transactional emails and Outreach emails are excluded. Change the source and medium, choose which domains are tagged, or turn tagging off under Brand, then Sender, then UTM tags. See [UTM tags](/guides/sending-emails#utm-tags).
 
 ### Can I see who opened or clicked my emails?
-Yes. Open any contact and choose **Activity** to see their timeline, with each recorded delivery, open and click and when it happened. To work with those people as a group, build a segment with the Engagement filters, such as everyone who opened in the last 3 days or everyone who clicked, and send to it. The Activity page lists recent campaigns with their sent count and open and click rates, and your agent can report a campaign's opens, clicks, bounces and unsubscribes.
+Yes. Open any contact and choose **Activity** to see their timeline, with each recorded delivery, open and click and when it happened. To work with those people as a group, build a segment with the Engagement filters, such as everyone who opened in the last 3 days or everyone who clicked, and send to it. Open a sent campaign and choose **Analytics** to see its opens, clicks, unsubscribes, bounces and spam complaints. Your agent can report these metrics for the last 7, 30 or 90 days. It can also build a segment of contacts who received, opened or clicked a particular campaign.
 
 ```text
 Ask your agent: "Using Nitrosend, build a segment of contacts who opened an email in the last 3 days, then show me the opens, clicks and unsubscribes for campaign [name]."
@@ -279,6 +290,13 @@ To put people you've already imported into a flow, give it an **Add to list** tr
 
 ```text
 Ask your agent: "Import [file] into the [list name] list in Nitrosend with Start flows on."
+```
+
+### Why didn't my welcome flow start for a new signup?
+Check that the flow is live and starts on **Add to list**, set to the same list your signup form or API call uses. The person must be newly added to that list and match the trigger's filters. Adding someone who's already on the list doesn't start the flow again. Check that they're subscribed too, because marketing emails go only to subscribed contacts. If an agent built the flow, make sure it uses the built-in **Add to list** trigger (`list_add`) rather than a custom event with a similar name. Test with a new email address each time.
+
+```text
+Ask your agent: "Using Nitrosend, check why [email address] didn't enter my [flow name] flow. Check that the flow is live, which list its Add to list trigger uses, and whether the contact is subscribed and on that list."
 ```
 
 ### Can I add new leads to a list every day without restarting my flow?
@@ -315,7 +333,7 @@ Ask your agent: "Check why Nitrosend campaign [name] is waiting. Explain the cur
 ```
 
 ### What happens when my email is held for a safety check?
-Nitrosend checks emails before they go out, and a test send can be checked too. `email_under_review` means the email is waiting for review. Check the dashboard notice and any email sent to the account owner. If **Ask the team** appears, use it to prepare a support request and confirm it in NitroLLM. If **Copy the fix for your agent** appears, it copies the suggested change. While the team reviews it you don't need to send it again. You can edit the email and send the new version, which is checked automatically, but a held email that came through the API or from your agent still goes out if the team approves it, so the recipient could get both. If the email is blocked, follow the guidance shown. If you think the decision is wrong, contact support. A campaign or flow email that reads like an unsolicited sales pitch can be held even when the recipients know you. If you ask for review, explain how they signed up and what they expected to receive. The approval email says what happens next. An email Nitrosend already queued, whether it came through the API, from your agent or as a test, resumes on its own, so send it again only if the approval email asks you to. A live flow sends eligible held emails on its own if they were held in the past day; older ones stay unsent. For a campaign, check its delivery status before you send it again. A review that is still undecided after a week can close. You can edit the email and submit the new version for a fresh check. If you receive a closure email, you can also reply to it to ask for review.
+Nitrosend checks emails before they go out, and a test send can be checked too. `email_under_review` means the email is waiting for review. Check the dashboard notice and any email sent to the account owner. If **Ask the team** appears, use it to prepare a support request and confirm it in NitroLLM. If **Copy the fix for your agent** appears, it copies the suggested change. While the team reviews it you don't need to send it again. For any email other than a campaign, you can edit it and send the new version, which is checked automatically, but a held email that came through the API or from your agent still goes out if the team approves it, so the recipient could get both. If the email is blocked, follow the guidance shown. If you think the decision is wrong, contact support. A campaign or flow email that reads like an unsolicited sales pitch can be held even when the recipients know you. If you ask for review, explain how they signed up and what they expected to receive. The approval email says what happens next. An email Nitrosend already queued, whether it came through the API, from your agent or as a test, resumes on its own, so send it again only if the approval email asks you to. A live flow sends eligible held emails on its own if they were held in the past day; older ones stay unsent. A campaign held for review shows as paused. After approval, the campaign may resume automatically, so check its status first. If it's still paused, choose **Resume send**. To send a changed version instead, choose **Cancel and duplicate**. Edit the duplicate and exclude anyone already sent the original before you send it. An approval covers the version that was reviewed, so an edited email is checked again. A review that is still undecided after a week can close. You can then submit a changed version for a fresh check: edit the email, or for a campaign choose **Cancel and duplicate**. If you receive a closure email, you can also reply to it to ask for review.
 
 If the check can't load an image, the send stops, and the message names the image and the fix. The usual causes are a broken link, a relative path such as `/assets/logo.png` or a file behind a login; see [Images must be reachable](/guides/images-and-gifs#images-must-be-reachable).
 
@@ -349,6 +367,13 @@ Check the current status before starting another send. A campaign marked live ma
 
 ```text
 Ask your agent: "Check Nitrosend campaign [name]: how many messages have sent, how many remain and what does the current status require?"
+```
+
+### Why does my campaign say "Partially sent"?
+The campaign has finished, and some of its audience didn't get it. The campaign page shows how many emails were sent. Check the campaign summary for a reason the send stopped. For individual failures, choose **Analytics**, then **View recipients**, and check the **Reason** column. A common reason is the From address: marketing email from a shared `nitrosend.net` address goes only to contacts who opened or clicked in the last 90 days and to new contacts for their first 3 emails. Contacts left out this way are still subscribed. To reach them, [verify your own domain](/guides/sending-domains) and select it as your From address. Send a copy only to subscribed contacts in the original audience who were skipped because of the shared address. Exclude anyone already sent the campaign, anyone who bounced and anyone suppressed. For a large group, send in smaller batches, starting with your most recent subscribers.
+
+```text
+Ask your agent: "Using Nitrosend, tell me why campaign [name] was only partially sent. Then find the subscribed contacts in its original audience who were skipped because of the shared sending address. Leave out anyone already sent it, anyone who bounced and anyone suppressed. Show me the audience and wait for my approval before sending anything."
 ```
 
 ### What should I do if a campaign shows 0 sent or "Unknown" recipients?
@@ -387,7 +412,7 @@ Ask your agent: "Check the From address used by Nitrosend [campaign or flow], wh
 ```
 
 ### What should I do when Nitrosend says sending is paused for an account review?
-This can happen on a new account before its first send, or after a send draws bounces or complaints. For a pause that isn't about bounces or complaints, follow the notice. If it reads "Sending is paused while we review recent activity on this account" or asks you to contact support, raise one request saying what you send, who receives it, how they agreed to hear from you and whether the messages are transactional or marketing. For a new account, include your business website, if you have one, and the domain you plan to send from. The team replies on that request, and repeating domain verification or sending follow-ups won't speed up the review. Campaigns and flows are for contacts who agreed to receive your emails. If the notice mentions bounces or complaints, verify the affected list first: if sending stays paused, completing verification requests a review automatically. Reply to an open request with any additional details.
+This can happen on a new account before its first campaign, sometimes after a test or a single transactional email, or after a send draws bounces or complaints. For a pause that isn't about bounces or complaints, follow the notice. If it reads "Sending is paused while we review recent activity on this account" or asks you to contact support, raise one request saying what you send, who receives it, how they agreed to hear from you and whether the messages are transactional or marketing. For a new account, include your business website, if you have one, and the domain you plan to send from. Write from your account's email address. If you haven't verified your own sending domain yet, do that now: you can still set up domains and build emails while sending is paused. The team replies on that request, so you don't need to send follow-ups. Campaigns and flows are for contacts who agreed to receive your emails. If the notice mentions bounces or complaints, verify the affected list first: if sending stays paused, completing verification requests a review automatically. Reply to an open request with any additional details.
 
 ```text
 Ask your agent: "Check my Nitrosend sending-pause notice. If it mentions bounces or complaints, show me which list to verify and whether a review is already open. Otherwise, tell me what the notice asks me to do."
@@ -407,11 +432,21 @@ On the Free plan, campaign and marketing flow emails carry the Nitrosend badge b
 ### Can my team share an account?
 Yes. Invite team members from Account, then Team. Every plan includes more than one seat, and you can add seats under Account, then Billing; see [pricing](https://nitrosend.com/pricing.md) for each plan's seats. To accept an invitation, open the invitation link. If you're already signed in with the address it was sent to, choose **Accept invite** and the team's account opens. If you're signed in with a different address, choose **Sign out and continue**, then sign in with the invited address or create a free account with it and verify your email. An invitation works only for the address it was sent to, so for someone who signs in with Google, invite the address their Google account uses.
 
+### Can I transfer my account to someone else?
+Yes. Invite the new owner under Account, then Team, and ask support for the transfer from the current owner's email address. Your contacts and flows stay with the account. Ask support to confirm your role after the transfer and whether the new owner needs to update the payment method. Afterward, sign out and back in, and reconnect any AI agent you had connected.
+
 ### How can an agency set up and hand over a client account?
-Use the Clients page to create the client's account, and ask support if you need access to that page; if your own account is on Free, that access puts it in Setup mode too. Build their brand kit, domain and flows before choosing Invite owner to invite them. A client account you create can start in Setup mode, where you can build campaigns and flows and send tests. Live sending starts once Starter or above is chosen in Billing; then send again anything Setup mode blocked. The client owns and pays for the account and can remove your access at any time. Choose Release when your work ends. Give clients who need their own login a separate account, because team members invited to your agency account can see all its brands. Create client accounts from **Clients** or through your agency's managed-account API. Both appear on the Clients page. An ordinary sign-up stays with the login that created it.
+Use the Clients page to create the client's account, and ask support if you need access to that page; if your own account is on Free, that access puts it in Setup mode too. Build their brand kit, domain and flows before choosing Invite owner to invite them. A client account you create can start in Setup mode, where you can build campaigns and flows and send tests. Live sending starts once Starter or above is chosen in Billing; then send again anything Setup mode blocked. The client owns and pays for the account and can remove your access at any time. Choose Release when your work ends. Give clients who need their own login a separate account, because team members invited to your agency account can see all its brands. Create client accounts from **Clients** or through your agency's managed-account API. Both appear on the Clients page. An ordinary sign-up stays with the login that created it unless support transfers it.
 
 ### How do I add another brand?
 Open the account menu at the top right of the dashboard and choose Add brand, then enter the website to build its Brand Kit. Once created, your agent can select the brand and configure its domain and sender. A brand API key can manage that brand, but cannot create or manage other brands. To get a key for the new brand, select it in the dashboard and open Settings, then API Keys. See [pricing](https://nitrosend.com/pricing.md) for your plan's brand allowance.
+
+### What if the website scan gets my logo or colors wrong?
+Set your colors and upload your logo under **Brand > Brand Kit**. These become the defaults for new email designs. If an image in an existing email is wrong, change it in that email. Some websites block automated scans; if yours does, give your agent your logo and color codes instead.
+
+```text
+Ask your agent: "Update my Nitrosend Brand Kit: brand color [hex code], logo [public image link], company name [name]. Show me the result."
+```
 
 ### Do I need a separate connection per client?
 One MCP connection can access the brands available to your login. Work on one client at a time across chats and scheduled agent tasks using the same login in the same agent app, and select and confirm the intended brand immediately before each task. A campaign already scheduled retains its own brand when you switch to another client.
@@ -432,8 +467,11 @@ How extra emails are paid for depends on how your account is billed; see Account
 Ask your agent: "Using Nitrosend, show how many of this month's included emails I have left, whether overage is on for my account and what extra emails cost on my plan."
 ```
 
+### How do I use a coupon code?
+Open [your plan options](https://app.nitrosend.com/my/account/billing/plan) and choose a paid plan. Check whether your offer needs **Monthly** or **Yearly** billing. In the payment window, choose **Add coupon**, enter the code and choose **Apply**, then check the total before you pay. Coupons can't be applied to changes scheduled for renewal. When the discount ends, your plan renews at its normal price.
+
 ### How do I get an invoice or update my billing details?
-Download invoices from Account, then Billing, where each invoice has its own download button. To add your company name, address or VAT or tax number to future invoices, ask support with the details. Billing-detail updates apply from your next invoice; invoices already issued remain unchanged.
+Download invoices from Account, then Billing, where each invoice has its own download button. To add your company name, address or VAT or tax number to future invoices, ask support with the details. Billing-detail updates apply from your next invoice. If an invoice you already have needs correcting, ask support.
 
 ```text
 Ask your agent: "Raise a Nitrosend support ticket to add these billing details to my future invoices: [company name, address, VAT or tax number]."
@@ -449,7 +487,7 @@ Ask your agent: "Search the Nitrosend docs for [topic] and if you can't solve it
 ```
 
 ### How do I delete my account?
-Ask your agent or the in-app chat to raise an account-deletion request. The team handles the request, cancels any paid plan and confirms the outcome in writing. If you are removing a duplicate account, specify which login you want to keep.
+Ask your agent or the in-app chat to raise an account-deletion request. The team handles the request, cancels any paid plan and confirms the outcome in writing. If you are removing a duplicate account, specify which login you want to keep. To remove only a brand, first cancel its Outreach trial or paid add-ons in Billing, then switch to the brand and choose **Delete brand** at the bottom of **Brand > Brand Kit**. You can't undo this, and you can't remove your primary brand this way.
 
 ```text
 Ask your agent: "Raise a Nitrosend account-deletion request for [account email] and request written confirmation, including cancellation of any paid plan."
