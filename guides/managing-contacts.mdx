@@ -114,6 +114,16 @@ The segment builder supports profile, list membership, tag, custom-field, engage
 
 Using an agent? Add the steps for contacts, lists and segments as a skill: `npx skills add nitrosend/claude --skill contacts-and-segments`
 
+### Filter by a custom field
+
+Typing a field name alone doesn't register it. First, save a nonblank value of the intended type on a test contact in the same account, isolated from sends and automations. For example, include `"data": {"language": "French"}` in the contact creation request body. For dates, use `YYYY-MM-DD`.
+
+The picker can show a cached filter list when reopened. If the dashboard was open before the contact save, save any unsaved edits and reload the page. Wait for the filter list to load.
+
+In a segment or contact-based split, open the filter picker and search by display label (**Language** by default). Select the field and set it equal to **French**. If the field is missing, check the account, confirm the contact still has the saved value and verify that the field was registered.
+
+For raw filters, use `contact_data_<key>` for a simple custom key. Omitting `data_` gives `contact_language`, which returns `unknown filter name`. To match French, use `{ name: "contact_data_language", predicate: "eq", value: "French" }`.
+
 ## Contact activity
 
 Open a contact and choose **Activity** to review their timeline. The timeline brings sends, opens, clicks, unsubscribes, bounces, complaints, list changes, and custom events together so you can understand recent behavior before sending again.
