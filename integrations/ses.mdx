@@ -24,6 +24,38 @@ The connection test does more than read your send quota: it also provisions the 
   Nitrosend does not publish a least-privilege IAM policy for BYO SES — the integration provisions and manages infrastructure across both SES and SNS, and a hand-trimmed policy will fail the connection test or domain setup in non-obvious ways. Use the managed policies above.
 </Warning>
 
+### Sending permissions
+
+When Nitrosend attaches a configuration set, granting send access only to the identity can cause `AccessDenied`. This example covers **sending only**. It does not replace the management permissions above.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ses:SendEmail",
+        "ses:SendRawEmail",
+        "ses:SendBulkEmail",
+        "ses:SendTemplatedEmail",
+        "ses:SendBulkTemplatedEmail"
+      ],
+      "Resource": [
+        "arn:aws:ses:us-east-1:123456789012:identity/example.com",
+        "arn:aws:ses:us-east-1:123456789012:configuration-set/nitrosend-ses-*"
+      ]
+    }
+  ]
+}
+```
+
+Replace the region, account ID and verified identity with your own values. Use the SES sending region in both ARNs and include an ARN for each verified identity you send from.
+
+Reconnecting can create a new integration ID, changing the default configuration set name. Keep the trailing `*` so the new name matches. An exact ARN for the previous set won't authorize it.
+
+Request SES production access in each sending region. IAM permissions do not remove sandbox restrictions.
+
 ## Connect from the dashboard
 
 1. Go to **Integrations** in Nitrosend.
