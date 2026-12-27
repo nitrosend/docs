@@ -866,7 +866,7 @@
         "properties": {
           "sections": {
             "type": "array",
-            "description": "Blocks from nitro://schema. Images use public URLs or media_url, never signed_id.",
+            "description": "nitro://schema. Direct public URLs/media_url. Contract:exact binding. nitro_ingest, honest description, fresh intent, returned hosted URL. No signed_id",
             "items": {
               "type": "object"
             }
@@ -1122,7 +1122,7 @@
           },
           "theme": {
             "type": "object",
-            "description": "logo_url uses a public URL or media_url, never signed_id."
+            "description": "logo_url:brand-eligible media_url/unchanged saved URL, never signed_id"
           },
           "template_id": {
             "type": "integer"
@@ -1998,7 +1998,7 @@
           },
           "sections": {
             "type": "array",
-            "description": "Blocks from nitro://schema.",
+            "description": "nitro://schema. Direct public URLs. Contract:exact binding. nitro_ingest, honest description, fresh intent, returned hosted URL. No signed_id",
             "items": {
               "type": "object"
             }

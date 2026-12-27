@@ -7,7 +7,7 @@ description: Add images and animated GIFs to your emails from the editor, any co
 
 Nitrosend accepts PNG, JPEG, GIF and WebP images in emails. Upload one from an
 Image section in the email editor, and Nitrosend will host it for you. You can
-also use **Use direct URL** if the image is already hosted at a public link.
+also use **use an image URL** if the image is already hosted at a public link. Choose **Edit the image URL** to replace it.
 
 Uploads must be under 10 MB, no more than 4,000 pixels on either side, and no
 more than 16 million pixels in total. SVG files are not supported.
@@ -22,7 +22,7 @@ Nitrosend checks emails before they go out. If that check can't load an image, t
 - a relative path such as `/assets/logo.png` instead of a full link
 - a file behind a login, or a link that only works inside another app
 
-Upload the image to Nitrosend or use a full public `https://` link, then send again. Your agent gets the same detail from `nitro_send_message`, test sends and flow checks.
+In the editor, upload the image or use a reachable public `https://` link, then send again. For agent drafts follow the contract steps below. Your agent gets the same detail from `nitro_send_message`, test sends and flow checks.
 
 ## Animated GIFs
 
@@ -41,13 +41,20 @@ that video-style motion into an email (see [Video in email](#video-in-email)).
 ### In the editor
 
 Select an Image section and upload the GIF as you would any other image, or
-paste a public GIF link with **Use direct URL**.
+paste a public GIF link with **use an image URL**.
 
 ### With an agent
 
-Ask your agent to add the GIF to your email. It saves the GIF to Nitrosend with
-`nitro_ingest` and places the hosted link in the email. Your agent can take the
-GIF from:
+`image_binding_missing` means the image or GIF URL is outside the composition contract.
+Choose an exact frozen binding or omit the image. For a new external image or GIF:
+
+1. Call `nitro_ingest` for the target brand with `kind=image`, `image_url` and an honest description.
+2. Start a fresh authoring intent. For a specific image, pass the returned Nitro-hosted `media_url` as a required `image_url` fact. Ingest leaves earlier contracts unchanged and does not authorize the original link.
+3. The response can omit eligible images and URLs. Keep the selected binding’s `preferred_reference` when supplied. To look up the exact hosted URL, follow the supplied `alternative_library` or `content_image_library` resource to `/visual/content_images`. Choose another binding or omit the image only if it falls outside the frozen set.
+
+Direct edits to image blocks can use reachable public HTTPS links. For a template logo, choose a brand-eligible asset or keep the saved logo unchanged.
+
+Your agent can take the GIF from:
 
 - a public link to the GIF
 - a GIF you attach to the chat, for example in ChatGPT or Claude
