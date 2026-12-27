@@ -112,13 +112,14 @@
               "suppressions",
               "history",
               "products",
+              "images",
               "sources"
             ],
             "description": "Contact full text: nitro_search_contacts."
           },
           "filters": {
             "type": "object",
-            "description": "flows status/campaign_id/trigger_event/search; campaigns status/search; templates subject; segments/lists name; contacts query/subscribed_email/subscribed_phone/list_id/segment_id; events name/from/to; imports status; messages channel/status/to/idempotency_key; suppressions email/reason/source_provider/active/blocking; history source/event_type/tool/actor/correlation_id/resource_uri/from/to; products status/query; all id."
+            "description": "flows status/campaign_id/trigger_event/search; campaigns status/search; templates subject; segments/lists name; contacts query/subscribed_email/subscribed_phone/list_id/segment_id; events name/from/to; imports status; messages channel/status/to/idempotency_key; suppressions email/reason/source_provider/active/blocking; history source/event_type/tool/actor/correlation_id/resource_uri/from/to; products status/query; images signed_id/search; all id."
           },
           "page": {
             "type": "integer",
@@ -291,11 +292,18 @@
     },
     {
       "name": "nitro_ingest",
-      "description": "Store a brand image (PNG, JPEG, GIF, WebP) and get a durable email URL. Read a source document or reserve an email_html upload.",
+      "description": "Store a brand image (PNG, JPEG, GIF, WebP) for a durable email URL, remove one, read a source, or reserve email_html.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "ingest",
+              "remove"
+            ]
+          },
           "kind": {
             "type": "string"
           },
@@ -368,6 +376,9 @@
           "content_type": {
             "type": "string"
           },
+          "confirm": {
+            "type": "boolean"
+          },
           "expected_brand_sid": {
             "type": "string"
           }
@@ -375,7 +386,7 @@
         "additionalProperties": false
       },
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": false,
@@ -527,13 +538,9 @@
                   },
                   "where": {
                     "type": "array",
-                    "description": "Same event: amount or data path",
+                    "description": "Same event: {property, predicate, value} on amount or data path",
                     "items": {
-                      "required": [
-                        "property",
-                        "predicate",
-                        "value"
-                      ]
+                      "type": "object"
                     }
                   }
                 },
@@ -1247,13 +1254,9 @@
                   },
                   "where": {
                     "type": "array",
-                    "description": "Same event: amount or data path",
+                    "description": "Same event: {property, predicate, value} on amount or data path",
                     "items": {
-                      "required": [
-                        "property",
-                        "predicate",
-                        "value"
-                      ]
+                      "type": "object"
                     }
                   }
                 },
@@ -2091,7 +2094,7 @@
     },
     {
       "name": "nitro_manage_domains",
-      "description": "Manage the brand’s Nitrosend sender, its custom sending domains, and inboxes on them.",
+      "description": "Manage hosted senders, customer domains and Inboxes.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2111,11 +2114,10 @@
               "share_subdomain",
               "revoke_shared_subdomain"
             ],
-            "description": "Prepare/select a hosted sender or manage customer domains.\nadd_inbox gives a verified domain an inbox; its MX is added by hand or through one_click, and DNS finishes it.\nRename keeps old addresses receiving. Show a paired removal's effect before unpair."
+            "description": "For add_inbox, use forwarding_provider to receive copies or omit it for first-mailbox MX.\nRename preserves receiving. Explain paired removal before unpairing."
           },
           "params": {
             "type": "object",
-            "description": "Operation-specific parameters.",
             "properties": {
               "domain_id": {
                 "type": "integer",
@@ -2143,13 +2145,23 @@
                 "type": "string",
                 "description": "Inbox name for add_inbox, giving <local_part>@<domain_name>."
               },
+              "forwarding_provider": {
+                "type": "string",
+                "enum": [
+                  "google_workspace",
+                  "microsoft_365",
+                  "zoho",
+                  "other"
+                ],
+                "description": "Existing mail provider for add_inbox."
+              },
               "author_domain": {
                 "type": "string",
                 "description": "Optional aligned visible From domain for Nitrosend SES."
               },
               "subdomain": {
                 "type": "string",
-                "description": "Hosted sender name for prepare and rename, giving <name>@nitrosend.net; needs no Brand Kit. For share_subdomain, the label to share under domain_id."
+                "description": "Hosted sender name for prepare and rename, giving <name>@nitrosend.net (or <name>@mail.nitrosend.com when approved); needs no Brand Kit. For share_subdomain, the label to share under domain_id."
               },
               "expected_fqdn": {
                 "type": "string",
@@ -3363,7 +3375,7 @@
     {
       "uri": "nitro://memory",
       "name": "memory",
-      "description": "The operator's persistent AI memory document. Contains business goals, target audience, preferred email strategy, tone of voice notes, and any other context the operator has saved. Creative intent contracts already include the authoritative memory projection; read this resource for explicit inspection or memory management. Managed via the nitro_set_memory tool."
+      "description": "The brand’s instructions document. Contains the team’s preferences, audience insights, preferred email strategy, tone of voice notes, and any other context the operator has saved. Creative intent contracts already include the authoritative memory projection; read this resource for explicit inspection or memory management. Managed via the nitro_set_memory tool."
     },
     {
       "uri": "nitro://history",
