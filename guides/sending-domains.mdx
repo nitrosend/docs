@@ -138,6 +138,13 @@ The account owner or an administrator can share an exact subdomain of a verified
 domain. For example, the owner of `alvin.finance` can give one brand
 `envoy.alvin.finance` and another `travel.alvin.finance`.
 
+A verified main domain belongs to one brand, and its main-domain `From` address
+cannot be shared between brands (even within the same account). **Share a
+subdomain** gives another brand its own subdomain as its `From` domain, such as
+`envoy.alvin.finance` rather than `alvin.finance`. If replies should still land
+on your main domain, set an optional **Reply-To** address under **Brand →
+Sender**.
+
 1. Open **Settings → Domains** in the brand that owns the verified domain.
 2. Select **Share a subdomain**, enter a name such as `envoy`, and choose the
    destination brand or eligible managed client.
