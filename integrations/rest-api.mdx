@@ -266,11 +266,25 @@ came back in answer to them (`direction: "in"`), each with its `at`, `id`,
 text, to be treated as untrusted. A thread no send of the Brand's starts
 returns `404 thread_not_found`.
 
-Every send requires an idempotency key, in the `Idempotency-Key` header or the
-`idempotency_key` field; without one the request returns
-`400 idempotency_key_required`. Give each message its own stable key and reuse
-it only to retry that message: the same key with the same payload returns the
-original message, and with a different payload returns `409 idempotency_conflict`.
+### Idempotency keys for live sends
+
+For `POST /v1/my/messages`, supply an `Idempotency-Key` header or an
+`idempotency_key` field in the JSON body. The header takes precedence.
+Keep the key to **110 UTF-8 bytes or fewer**. That is 110 ASCII characters.
+Accented characters and emoji can take several bytes each.
+
+Generate a unique key for each message, such as a UUID, and save it before
+the first request. Reuse the same key and payload for a retry. You get the
+original message back. Avoid truncating long identifiers because two messages
+could end up with the same key.
+
+| Response | What to do |
+| --- | --- |
+| `400 idempotency_key_required` | Supply a key for the message. |
+| `400 idempotency keys exceed persistence limits` | Check the encoded byte length. The request failed before a message was created, so monitor the HTTP response as well as the message log. |
+| `409 idempotency_conflict` | The key was used with a different payload. Check the original message before attempting another send. |
+
+### Content checks
 
 Nitrosend can check an email's content before it goes out. When a new
 transactional email needs a content check, the API can return `201` with the
