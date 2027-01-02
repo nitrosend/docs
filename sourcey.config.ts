@@ -88,6 +88,7 @@ export default defineConfig({
                 "guides/sending-domains",
                 "guides/microsoft-delivery",
                 "guides/managing-contacts",
+                "guides/exporting-contacts",
                 "guides/verifying-your-list",
                 "guides/website-signup-forms",
                 "guides/building-flows",

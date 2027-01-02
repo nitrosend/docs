@@ -1,0 +1,78 @@
+---
+title: Export contacts to CSV
+description: Start a bulk contact export, check progress and download the CSV through the Nitrosend REST API.
+---
+
+# Export contacts to CSV
+
+Use `POST /v1/my/exports` to download all contacts for a brand in one CSV. This saves you from requesting every page of `GET /v1/my/contacts`, which returns up to 100 contacts per page.
+
+## Choose the contacts to include
+
+Send `{"resource":"contacts"}` for the entire brand. To narrow the export, add any of these fields to the same JSON object. A contact must match every filter you supply.
+
+| Field | What it selects |
+| --- | --- |
+| `list_id` | Members of a list, by numeric list ID |
+| `search` | Contacts matching a search in the contacts list |
+| `tag` | Contacts with a particular tag |
+
+For example, this request selects contacts in list 42 who have the `customer` tag.
+
+```json
+{"resource":"contacts","list_id":42,"tag":"customer"}
+```
+
+## Start the export and download it
+
+This Bash example uses `curl` and `jq`. Set `NITROSEND_API_KEY` to an [API key](/authentication) for the brand. Run the example in a private directory. It writes the CSV to a new file and prints its name.
+
+```bash
+(
+set -euo pipefail
+umask 077
+exports=https://api.nitrosend.com/v1/my/exports
+auth="Authorization: Bearer $NITROSEND_API_KEY"
+
+id=$(curl -fsS "$exports" -H "$auth" \
+  -H 'Content-Type: application/json' \
+  -d '{"resource":"contacts"}' | jq -er '.id | numbers')
+echo "Export $id"
+
+for ((attempt = 1; attempt <= 120; attempt++)); do
+  job=$(curl -fsS "$exports/$id" -H "$auth")
+  status=$(jq -er '.status' <<< "$job")
+  jq -r '"\(.status) · \(.rows_written // 0) rows"' <<< "$job"
+
+  if [[ "$status" == failed ]]; then
+    jq -r '.error_message // "Export failed"' <<< "$job" >&2
+    exit 1
+  fi
+
+  if jq -e '.ready == true' <<< "$job" >/dev/null; then
+    file=$(mktemp "./contacts-$id-XXXXXX")
+    trap 'rm -f "$file"' EXIT
+    curl -fsS "$exports/$id/download" -H "$auth" -o "$file"
+    mv "$file" "$file.csv"
+    echo "Saved $file.csv"
+    exit 0
+  fi
+  sleep 5
+done
+
+echo "Check $exports/$id again later." >&2
+exit 1
+)
+```
+
+## Check an existing export
+
+The create request returns `201 Created` and an `id`. Save that ID so you can resume polling with `GET /v1/my/exports/{id}` if the example times out. Each new POST starts a separate job.
+
+- While `status` is `pending` or `processing`, check `rows_written` or `progress.pct`. The percentage can be `null` while the total is unknown.
+- When `status` is `complete` and `ready` is `true`, request `GET /v1/my/exports/{id}/download` with the same key. The response is the CSV itself. Downloading too early returns `422 export_not_ready`.
+- If `status` is `failed`, stop polling and inspect `error_message`.
+
+A brand can have three pending or processing exports at once. If you get `429 export_limit_reached`, wait for an active job to finish before starting another.
+
+The CSV includes contact details, subscription flags, list IDs and custom fields. Keep the file private and preserve opt-outs when moving data to another system.
